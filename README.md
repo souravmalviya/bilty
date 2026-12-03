@@ -67,6 +67,7 @@ No starter kit or template. Every file was written during the hackathon.
 | [globals](https://github.com/sindresorhus/globals)       | Node.js globals for ESLint |
 | [Prettier](https://prettier.io/)                         | formatting                 |
 | [@types/node](https://www.npmjs.com/package/@types/node) | Node.js type definitions   |
+| [Vitest](https://vitest.dev/)                            | unit tests                 |
 
 ## AI assistance
 
