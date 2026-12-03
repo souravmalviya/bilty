@@ -1,0 +1,5 @@
+# Store text files with LF line endings so Windows and Linux (Render, Vercel) see the same bytes.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

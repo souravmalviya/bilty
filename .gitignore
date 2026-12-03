@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Secrets: private keys live only in .env, never in git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build output
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Hardhat (packages/contracts)
+artifacts/
+cache/
+typechain-types/
+
+# Local databases
+*.db
+*.sqlite
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Vercel
+.vercel/

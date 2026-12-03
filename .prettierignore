@@ -1,0 +1,4 @@
+# Prettier also skips everything in .gitignore.
+# Planning docs keep the exact formatting they were written with.
+specs/
+package-lock.json
