@@ -1,10 +1,13 @@
 // Small client for the broker API.
 import type { BrokerConfig, CarrierInfo, LedgerLine, Pnl, Shipment } from './types';
 
-export const BROKER_URL = (process.env.NEXT_PUBLIC_BROKER_URL ?? 'http://localhost:4000').replace(
-  /\/$/,
-  '',
-);
+/** The broker API. NEXT_PUBLIC_BROKER_URL wins; production builds otherwise use the live broker. */
+export const BROKER_URL = (
+  process.env.NEXT_PUBLIC_BROKER_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://bilty-broker.onrender.com'
+    : 'http://localhost:4000')
+).replace(/\/$/, '');
 
 async function call<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
   const response = await fetch(`${BROKER_URL}${path}`, {

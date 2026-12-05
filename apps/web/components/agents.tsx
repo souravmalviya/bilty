@@ -2,7 +2,7 @@
 // Agent profiles. Carrier names, addresses, endpoints and reputation come from ENS on Sepolia,
 // read live in the browser. Nothing about the fleet is hard-coded.
 import { useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, BROKER_URL } from '@/lib/api';
 import { ENS_PARENT, ensAppUrl, readEnsProfile, type EnsProfile } from '@/lib/ens';
 import { accountUrl, shortAddress } from '@/lib/format';
 import { useRefreshing } from '@/lib/live';
@@ -114,7 +114,7 @@ function CarrierCard({ carrier }: { carrier: CarrierInfo }) {
 export function Agents() {
   const { data } = useRefreshing(api.agents, 30_000);
   const config = useRefreshing(api.config, 300_000).data;
-  const brokerUrl = process.env.NEXT_PUBLIC_BROKER_URL ?? 'http://localhost:4000';
+  const brokerUrl = BROKER_URL;
   const parentName = config?.ensParent ?? ENS_PARENT;
   const brokerName = config?.broker.ens ?? `broker.${ENS_PARENT}`;
   const broker = useEns(brokerName);

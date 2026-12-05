@@ -1,9 +1,9 @@
 // For other agents and teams: how to discover the broker and pay it per call over x402.
 import { Card, ExtLink, Eyebrow, Pill } from '@/components/ui';
+import { BROKER_URL as BROKER } from '@/lib/api';
 
 export const metadata = { title: 'For agents | Bilty' };
 
-const BROKER = process.env.NEXT_PUBLIC_BROKER_URL ?? 'http://localhost:4000';
 const PARENT = process.env.NEXT_PUBLIC_ENS_PARENT ?? 'bilty.eth';
 
 function Code({ children }: { children: string }) {
