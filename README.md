@@ -10,14 +10,15 @@ The name comes from the _bilty_, the lorry receipt every truckload in India move
 
 ## Live links
 
-| What                      | Link                                                                    |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Dashboard                 | _added after deployment_                                                |
-| Broker API and agent card | _added after deployment_ (`/.well-known/agent-card.json`)               |
-| Broker account (HashScan) | _added after setup_                                                     |
-| HCS topics                | jobs / ledger / decisions: _added after setup_                          |
-| Escrow contract           | _added after deployment_                                                |
-| ENS names                 | `bilty.eth`, `broker.bilty.eth`, `c1..c3.carriers.bilty.eth` on Sepolia |
+| What                      | Link                                                                                                                                                                                                                 |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard                 | _added after deployment_                                                                                                                                                                                             |
+| Broker API and agent card | _added after deployment_ (`/.well-known/agent-card.json`)                                                                                                                                                            |
+| Broker account (HashScan) | [0.0.11745991](https://hashscan.io/testnet/account/0.0.11745991)                                                                                                                                                     |
+| Carrier accounts          | [c1 0.0.11745992](https://hashscan.io/testnet/account/0.0.11745992), [c2 0.0.11745993](https://hashscan.io/testnet/account/0.0.11745993), [c3 0.0.11745995](https://hashscan.io/testnet/account/0.0.11745995)        |
+| HCS topics                | [jobs 0.0.11745997](https://hashscan.io/testnet/topic/0.0.11745997), [ledger 0.0.11745998](https://hashscan.io/testnet/topic/0.0.11745998), [decisions 0.0.11745999](https://hashscan.io/testnet/topic/0.0.11745999) |
+| Escrow contract           | [BiltyEscrow 0x8ae9...6f39](https://hashscan.io/testnet/contract/0x8ae99ce235d375f0b965569ef208b4b0b3db6f39)                                                                                                         |
+| ENS names                 | `bilty.eth`, `broker.bilty.eth`, `c1..c3.carriers.bilty.eth` on Sepolia                                                                                                                                              |
 
 ## How it works
 
@@ -70,7 +71,7 @@ The LLM proposes and explains; deterministic rules decide. No model output moves
 | R7   | Total at or above the shipper's approval threshold: wait for human approval                                 |
 | R8   | Otherwise award                                                                                             |
 
-Claude (`claude-opus-5-5`) parses free-text loads into a structured load (lane and budget validated, budget capped), writes the counter-offer message (must contain the exact rule price) and explains the award (every USDC amount is checked against the policy result). Each has a template fallback. Code: `packages/shared/src/policy.ts`, `apps/broker/src/llm.ts`.
+Claude (Claude Haiku 5.5 through OpenRouter by default, or the Anthropic API) parses free-text loads into a structured load (lane and budget validated, budget capped), writes the counter-offer message (must contain the exact rule price) and explains the award (every USDC amount is checked against the policy result). Each has a template fallback. Code: `packages/shared/src/policy.ts`, `apps/broker/src/llm.ts`.
 
 ## Partner integrations
 
@@ -134,7 +135,7 @@ No starter kit or template. Every file was written during the hackathon.
 ## Disclosures
 
 - **Prior work:** before this hackathon I built web3Faregate, which also used x402 on Hedera and ENSv2. No code from it is reused here. Everything in this repo was written after Dec 3, 2026, 10:30pm IST.
-- **Pre-existing account:** Hedera testnet account `0.0.10455772` was created before the hackathon. It is used only as the demo shipper and to fund other test accounts, never as the broker. Its payments are tagged as internal revenue in the ledger.
+- **Pre-existing account:** Hedera testnet account `0.0.10455775` was created before the hackathon (Sep 10, 2026). It is used only as the demo shipper and to fund the new agent accounts, never as the broker. Its payments are tagged as internal revenue in the ledger. All agent accounts (broker, carriers) and the topics and contract were created during the hackathon.
 - **Planning docs:** `specs/` holds the build plan, research notes written before hacking started, and the AI usage notes. The planning docs contain no implementation code.
 - **Demo keys:** the dashboard has clearly labelled demo buttons (demo shipper funds, demo receiver signs, runway simulator). Real wallets (MetaMask) work for funding and signing too.
 

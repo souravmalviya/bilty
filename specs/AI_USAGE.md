@@ -14,7 +14,7 @@ ETHGlobal asks every project to say which parts were built with AI help. This fi
 
 ## AI at runtime (part of the product)
 
-The broker agent calls the Claude API (`claude-opus-5-5`) to parse free-text loads into a structured load, write the counter-offer message and explain the award. Its output is validated (lane, budget cap, exact prices) and never moves money: deterministic code decides. Every call is recorded as an off-chain cost in the broker's ledger. Code: `apps/broker/src/llm.ts`.
+The broker agent calls Claude (Claude Haiku 5.5 through OpenRouter by default; the Anthropic API is also supported) to parse free-text loads into a structured load, write the counter-offer message and explain the award. Its output is validated (lane, budget cap, exact prices) and never moves money: deterministic code decides. Every call is recorded as an off-chain cost in the broker's ledger. Code: `apps/broker/src/llm.ts`.
 
 ## Files and parts
 
