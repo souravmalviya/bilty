@@ -1,10 +1,12 @@
-# Render blueprint: the broker and carrier agents as two always-on web services.
+# Render blueprint: the broker and the carrier agents as two web services (free plan, Singapore).
+# Free services sleep after 15 idle minutes; .github/workflows/keep-alive.yml pings them every 10 minutes.
 # Secrets are marked sync: false and are entered in the Render dashboard, never committed.
 services:
   - type: web
     name: bilty-broker
     runtime: node
-    plan: starter
+    plan: free
+    region: singapore
     buildCommand: npm ci && npm run build --workspace=@bilty/shared
     startCommand: npm run start --workspace=@bilty/broker
     healthCheckPath: /health
@@ -57,7 +59,8 @@ services:
   - type: web
     name: bilty-carriers
     runtime: node
-    plan: starter
+    plan: free
+    region: singapore
     buildCommand: npm ci && npm run build --workspace=@bilty/shared
     startCommand: npm run start --workspace=@bilty/carriers
     healthCheckPath: /health

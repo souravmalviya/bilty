@@ -30,6 +30,7 @@ import {
   recordOutcome,
   requestBid,
   sendCounter,
+  wakeCarriers,
   type CarrierEntry,
 } from './directory.js';
 import { publish, type TopicName } from './hedera.js';
@@ -176,6 +177,7 @@ async function runAuction(id: string): Promise<void> {
   const carriers = money.tier.acceptNewLoads ? await discoverCarriers() : [];
   const byName = new Map(carriers.map((c) => [c.ensName, c]));
   const invited = carriers.filter((c) => c.status === 'active' && c.sizes.includes(load.size));
+  await wakeCarriers(invited);
 
   const openedAt = Date.now();
   const closesAt = openedAt + config.AUCTION_WINDOW_MS;

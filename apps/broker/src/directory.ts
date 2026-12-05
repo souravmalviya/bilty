@@ -233,6 +233,26 @@ export async function sendCounter(
   }
 }
 
+/**
+ * Free hosting puts idle services to sleep. Before bidding opens, call each carrier host once so a
+ * cold start (up to about a minute) does not eat the bid window.
+ */
+export async function wakeCarriers(carriers: Pick<CarrierEntry, 'endpoint'>[]): Promise<void> {
+  const origins = new Set<string>();
+  for (const c of carriers) {
+    try {
+      origins.add(new URL(c.endpoint).origin);
+    } catch {
+      // An unparseable endpoint is skipped here and rejected when the bid request fails.
+    }
+  }
+  await Promise.all(
+    [...origins].map((origin) =>
+      fetch(`${origin}/health`, { signal: AbortSignal.timeout(75_000) }).catch(() => null),
+    ),
+  );
+}
+
 /** Fire-and-forget notice to a carrier agent (award, funding). */
 export function notifyCarrier(
   carrier: Pick<CarrierEntry, 'endpoint'>,
