@@ -1,0 +1,22 @@
+# Runs lint, type checks and every test suite (including the Hardhat escrow tests) on each push.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build --workspace=@bilty/shared
+      - run: npm run typecheck
+      - run: npm test

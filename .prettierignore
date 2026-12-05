@@ -2,3 +2,5 @@
 # Planning docs keep the exact formatting they were written with.
 specs/
 package-lock.json
+# Generated from the compiled contract
+packages/shared/src/abi/
