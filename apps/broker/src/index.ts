@@ -313,10 +313,14 @@ app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
   return send(res, { error: error.message }, 500);
 });
 
+// Preview runs never touch the saved load board.
+const restored = config.PREVIEW_MODE ? 0 : store.persistTo(config.DATA_FILE);
+
 app.listen(config.PORT, () => {
   console.log(
     `Bilty broker on ${config.PUBLIC_BROKER_URL} (port ${config.PORT}), account ${config.BROKER_ACCOUNT_ID}`,
   );
+  console.log(`Load board: ${restored} loads restored from ${config.DATA_FILE}`);
   loadLedgerFromHcs()
     .then((n) => console.log(`Ledger: ${n} lines loaded from HCS`))
     .catch((error: Error) => console.error('Ledger load failed:', error.message));

@@ -1,6 +1,9 @@
 // In-memory state of every shipment (load, auction, decision and job) plus a change feed for
 // the dashboard. Hedera (HCS topics and the escrow contract) is the public record; this is a cache.
 import { EventEmitter } from 'node:events';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { toJson } from '@bilty/shared';
 import type {
   ContainerSize,
   JobStatus,
@@ -127,7 +130,57 @@ class Store extends EventEmitter {
 
   private changed(shipment: Shipment): void {
     this.emit('shipment', shipment);
+    this.scheduleSave();
   }
+
+  // ---------- Persistence (a local JSON file, so restarts keep the load board) ----------
+
+  private file: string | null = null;
+  private saveTimer: NodeJS.Timeout | null = null;
+
+  /** Loads saved shipments and keeps saving changes to `file`. */
+  persistTo(file: string): number {
+    this.file = file;
+    if (!existsSync(file)) return 0;
+    for (const shipment of reviveShipments(readFileSync(file, 'utf8'))) {
+      // An auction interrupted by a restart cannot resume: close it with a clear reason.
+      if (['POSTED', 'BIDDING', 'COUNTER', 'AWARDING'].includes(shipment.status)) {
+        shipment.status = 'REJECTED';
+        shipment.error = 'The broker restarted during this auction.';
+      }
+      this.shipments.set(shipment.id, shipment);
+    }
+    return this.shipments.size;
+  }
+
+  private scheduleSave(): void {
+    if (!this.file || this.saveTimer) return;
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      mkdirSync(dirname(this.file!), { recursive: true });
+      writeFileSync(this.file!, toJson(this.list()));
+    }, 500);
+  }
+}
+
+/** Amount fields saved as decimal strings that must come back as bigint. */
+const BIGINT_KEYS = new Set([
+  'maxBudget',
+  'price',
+  'target',
+  'fee',
+  'total',
+  'pickup',
+  'delivery',
+  'approvalThreshold',
+]);
+
+export function reviveShipments(text: string): Shipment[] {
+  return JSON.parse(text, (key, value: unknown) =>
+    BIGINT_KEYS.has(key) && typeof value === 'string' && /^-?\d+$/.test(value)
+      ? BigInt(value)
+      : value,
+  ) as Shipment[];
 }
 
 export const store = new Store();

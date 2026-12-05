@@ -65,6 +65,8 @@ const Env = z.object({
   ON_TIME_WINDOW_MS: z.coerce.number().default(25_000),
   SUSPEND_BELOW_BPS: z.coerce.number().default(6_000),
   MAX_LOADS_PER_HOUR: z.coerce.number().default(40),
+  /** Where the load board is saved between restarts. */
+  DATA_FILE: z.string().default(fileURLToPath(new URL('../data/shipments.json', import.meta.url))),
   OWN_WALLETS: optional,
 });
 

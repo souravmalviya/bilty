@@ -21,9 +21,10 @@ artifacts/
 cache/
 typechain-types/
 
-# Local databases
+# Local databases and the broker's saved load board
 *.db
 *.sqlite
+apps/broker/data/
 
 # Logs and OS files
 *.log
