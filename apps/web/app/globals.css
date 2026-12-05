@@ -18,6 +18,10 @@
   --color-warn: #ffd166;
   --color-paper: #f4eee2;
   --color-paper-ink: #2a241b;
+  /* Hover and subtle fills: white over dark, near-black over light. */
+  --color-tint: #ffffff;
+  /* Text on saffron and warn fills stays dark in both themes. */
+  --color-on-accent: #0a0c0f;
 
   --font-display: var(--font-display-family), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
@@ -73,6 +77,36 @@
 
 html {
   color-scheme: dark;
+}
+
+/* Light theme: the same tokens with daylight values. The top bar toggle sets data-theme on <html>. */
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #eef0f3;
+  --color-panel: #ffffff;
+  --color-panel-2: #f5f6f8;
+  --color-line: #e0e4ea;
+  --color-line-2: #cdd3dc;
+  --color-text: #12151a;
+  --color-muted: #535e6e;
+  --color-faint: #848d9b;
+  --color-saffron: #cc7000;
+  --color-saffron-2: #b86200;
+  --color-go: #0a8a5c;
+  --color-stop: #d1343c;
+  --color-info: #2563eb;
+  --color-warn: #a16207;
+  --color-tint: #0b1220;
+}
+
+html[data-theme='light'] .card {
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+}
+
+html[data-theme='light'] .paper {
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.06),
+    0 10px 28px rgb(16 24 40 / 0.08);
 }
 
 body {

@@ -48,7 +48,7 @@ export function AuctionPanel({ shipment: s }: { shipment: Shipment }) {
             {s.auction.invited.length} carriers invited
           </Pill>
         </div>
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/5">
+        <div className="mt-3 h-1 overflow-hidden rounded-full bg-tint/5">
           <div
             className="h-full bg-saffron transition-all duration-300"
             style={{ width: `${pct}%` }}
@@ -96,7 +96,7 @@ export function AuctionPanel({ shipment: s }: { shipment: Shipment }) {
                   <p className="text-[10px] uppercase tracking-wider text-faint">USDC</p>
                 </div>
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-tint/5">
                 <div
                   className={`h-full rounded-full ${isWinner ? 'bg-saffron' : 'bg-line-2'}`}
                   style={{ width: `${maxPrice ? Number((price * 100n) / maxPrice) : 0}%` }}
@@ -108,7 +108,7 @@ export function AuctionPanel({ shipment: s }: { shipment: Shipment }) {
         {(s.status === 'BIDDING' || s.status === 'POSTED') &&
           waiting.map((name) => (
             <li key={name} className="flex items-center gap-3 px-5 py-3.5 text-sm text-faint">
-              <span className="size-[34px] animate-pulse rounded-full bg-white/5" />
+              <span className="size-[34px] animate-pulse rounded-full bg-tint/5" />
               <span className="flex-1 truncate">{name}</span>
               <span className="text-xs">pricing the lane&hellip;</span>
             </li>
@@ -126,13 +126,15 @@ export function AuctionPanel({ shipment: s }: { shipment: Shipment }) {
       {counter && (
         <div className="border-t border-line px-5 py-4">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-saffron text-xs font-bold text-ink">
+            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-saffron text-xs font-bold text-on-accent">
               B
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted">
                 broker &middot; counter-offer to {counter.sentTo.length} carriers &middot;{' '}
-                {counter.writtenBy === 'llm' ? 'message written by Claude' : 'template message'}
+                {counter.writtenBy === 'llm'
+                  ? 'message written by the AI model'
+                  : 'template message'}
               </p>
               <div className="mt-1.5 rounded-2xl rounded-tl-sm bg-panel-2 px-4 py-3 text-sm ring-1 ring-line">
                 {counter.message}
@@ -177,7 +179,8 @@ function Decision({ shipment: s }: { shipment: Shipment }) {
         <Pill tone={tone}>{label}</Pill>
         <span className="text-xs text-muted">
           Decided by fixed rules. Explanation{' '}
-          {d.explainedBy === 'llm' ? 'written by Claude, numbers checked' : 'from a template'}.
+          {d.explainedBy === 'llm' ? 'written by the AI model, numbers checked' : 'from a template'}
+          .
         </span>
       </div>
       <p className="mt-2.5 text-sm leading-relaxed">{d.explanation}</p>
@@ -186,7 +189,7 @@ function Decision({ shipment: s }: { shipment: Shipment }) {
           <span
             key={i}
             title={r.detail}
-            className="num rounded-md bg-white/5 px-2 py-0.5 text-[10px] text-muted ring-1 ring-line"
+            className="num rounded-md bg-tint/5 px-2 py-0.5 text-[10px] text-muted ring-1 ring-line"
           >
             {r.rule} {r.code}
             {r.carrierName ? ` ${r.carrierName.split('.')[0]}` : ''}

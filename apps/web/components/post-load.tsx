@@ -1,5 +1,5 @@
 'use client';
-// Post a load: describe it in plain English (Claude turns it into a load) or use the form.
+// Post a load: describe it in plain English (an LLM turns it into a load) or use the form.
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { findLane, LANES, laneBaseCost } from '@bilty/shared';
@@ -71,7 +71,7 @@ export function PostLoad() {
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`focus-ring rounded-md px-3 py-1 transition ${mode === m ? 'bg-white/10 text-text' : 'text-muted'}`}
+              className={`focus-ring rounded-md px-3 py-1 transition ${mode === m ? 'bg-tint/10 text-text' : 'text-muted'}`}
             >
               {m === 'text' ? 'Describe it' : 'Form'}
             </button>
@@ -102,8 +102,8 @@ export function PostLoad() {
               ))}
             </div>
             <p className="text-xs text-faint">
-              Claude reads your message and fills in the load. Fixed rules check the lane and cap
-              the budget before anything happens.
+              An AI model reads your message and fills in the load. Fixed rules check the lane and
+              cap the budget before anything happens.
             </p>
           </>
         ) : (

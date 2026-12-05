@@ -55,7 +55,7 @@ export function LoadCard({ shipment: s, now }: { shipment: Shipment; now: number
         </div>
       </div>
       {bidding && (
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/5">
+        <div className="mt-3 h-1 overflow-hidden rounded-full bg-tint/5">
           <div className="h-full bg-saffron transition-all" style={{ width: `${pct}%` }} />
         </div>
       )}

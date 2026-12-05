@@ -113,7 +113,7 @@ export function Home() {
             ],
             [
               'Decide',
-              'Policy rules pick the winner (price, ETA, reputation). Claude only parses text and explains, and its numbers are checked.',
+              'Policy rules pick the winner (price, ETA, reputation). The LLM only parses text and explains, and its numbers are checked.',
             ],
             [
               'Escrow',

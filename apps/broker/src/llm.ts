@@ -148,7 +148,7 @@ async function recordUsage(purpose: string, completion: Completion, jobId?: stri
     counterparty: provider === 'openrouter' ? 'openrouter' : 'anthropic-api',
     external: false,
     tx: null,
-    note: `${purpose} (${model}): ${completion.inputTokens} in, ${completion.outputTokens} out tokens, off-chain`,
+    note: `${purpose}: ${completion.inputTokens} in, ${completion.outputTokens} out tokens, off-chain`,
     ...(jobId ? { jobId } : {}),
   });
 }

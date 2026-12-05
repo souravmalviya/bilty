@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { tinybarsToUsdMicros } from '@bilty/shared';
 import { api } from '@/lib/api';
-import { accountUrl, clock, hbar, topicUrl, txUrl, usdc } from '@/lib/format';
+import { accountUrl, clock, hbar, ledgerNote, topicUrl, txUrl, usdc } from '@/lib/format';
 import { useRefreshing } from '@/lib/live';
 import type { LedgerLine, Pnl } from '@/lib/types';
 import { Button, Card, Empty, ExtLink, Eyebrow, Pill, SectionTitle, Stat } from './ui';
@@ -158,7 +158,7 @@ function Breakdown({
               <span>{KIND_LABEL[kind] ?? kind}</span>
               <span className="num">${usdc(v)}</span>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/5">
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-tint/5">
               <div
                 className={`h-full rounded-full ${tone === 'go' ? 'bg-go' : 'bg-stop'}`}
                 style={{ width: `${Number((BigInt(v) * 100n) / total)}%` }}
@@ -259,7 +259,7 @@ export function BrokerPnl() {
             <li>HBAR valued with the price from {pnl.priceSource}.</li>
             <li>
               {pnl.tier.useLlm
-                ? 'Uses Claude for messages.'
+                ? 'Uses the LLM for messages.'
                 : 'Template messages only (saving LLM cost).'}
             </li>
             <li>
@@ -321,7 +321,7 @@ export function BrokerPnl() {
                 href={accountUrl(p)}
                 target="_blank"
                 rel="noreferrer"
-                className="num rounded-lg bg-white/5 px-2.5 py-1 text-xs ring-1 ring-line hover:ring-line-2"
+                className="num rounded-lg bg-tint/5 px-2.5 py-1 text-xs ring-1 ring-line hover:ring-line-2"
               >
                 {p}
               </a>
@@ -355,7 +355,7 @@ export function BrokerPnl() {
                       <span>{KIND_LABEL[l.kind] ?? l.kind}</span>
                       {l.external && <Pill tone="saffron">external</Pill>}
                     </div>
-                    {l.note && <p className="mt-0.5 text-xs text-faint">{l.note}</p>}
+                    {l.note && <p className="mt-0.5 text-xs text-faint">{ledgerNote(l.note)}</p>}
                   </td>
                   <td
                     className={`num px-4 py-2.5 text-right ${l.type === 'REV' ? 'text-go' : 'text-stop'}`}

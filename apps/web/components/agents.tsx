@@ -141,7 +141,7 @@ export function Agents() {
 
       <Card className="p-5">
         <div className="flex flex-wrap items-start gap-4">
-          <span className="grid size-12 place-items-center rounded-xl bg-saffron font-display text-xl font-extrabold text-ink">
+          <span className="grid size-12 place-items-center rounded-xl bg-saffron font-display text-xl font-extrabold text-on-accent">
             B
           </span>
           <div className="min-w-0 flex-1">

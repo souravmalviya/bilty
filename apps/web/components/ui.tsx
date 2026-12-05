@@ -9,7 +9,7 @@ const TONES: Record<Tone, string> = {
   stop: 'text-stop bg-stop/10 ring-stop/25',
   info: 'text-info bg-info/10 ring-info/25',
   warn: 'text-warn bg-warn/10 ring-warn/25',
-  muted: 'text-muted bg-white/5 ring-white/10',
+  muted: 'text-muted bg-tint/5 ring-tint/10',
 };
 
 export function Pill({
@@ -104,10 +104,10 @@ export function Button({
 }: ButtonProps) {
   const styles =
     variant === 'primary'
-      ? 'bg-saffron text-ink hover:bg-saffron-2 font-semibold'
+      ? 'bg-saffron text-on-accent hover:bg-saffron-2 font-semibold'
       : variant === 'outline'
-        ? 'ring-1 ring-inset ring-line-2 hover:bg-white/5 text-text'
-        : 'text-muted hover:text-text hover:bg-white/5';
+        ? 'ring-1 ring-inset ring-line-2 hover:bg-tint/5 text-text'
+        : 'text-muted hover:text-text hover:bg-tint/5';
   return (
     <button
       {...props}
@@ -150,7 +150,7 @@ export function NavLink({ href, children }: { href: string; children: ReactNode 
   return (
     <Link
       href={href}
-      className="focus-ring rounded-lg px-3 py-1.5 text-sm text-muted transition hover:bg-white/5 hover:text-text"
+      className="focus-ring rounded-lg px-3 py-1.5 text-sm text-muted transition hover:bg-tint/5 hover:text-text"
     >
       {children}
     </Link>
@@ -166,7 +166,7 @@ export function Identicon({ seed, size = 32 }: { seed: string; size?: number }) 
   return (
     <span
       aria-hidden
-      className="inline-block shrink-0 rounded-full ring-1 ring-white/10"
+      className="inline-block shrink-0 rounded-full ring-1 ring-tint/10"
       style={{
         width: size,
         height: size,

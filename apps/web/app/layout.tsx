@@ -19,9 +19,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#0a0c0f' };
 
+// Applies a saved light theme before first paint, so the page does not flash dark.
+const THEME_SCRIPT = `try{if(localStorage.getItem('bilty-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <TopBar />
         <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">{children}</main>

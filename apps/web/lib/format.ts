@@ -72,3 +72,8 @@ export const STATUS: Record<JobStatus, { label: string; tone: Tone; live?: boole
 export function ensShort(name: string): string {
   return name.length > 28 ? `${name.slice(0, 26)}…` : name;
 }
+
+/** Older LLM ledger notes name the model id in brackets; the dashboard shows purpose and tokens only. */
+export function ledgerNote(note: string): string {
+  return note.replace(/\s*\([\w.-]+\/[\w.-]+\)/, '');
+}

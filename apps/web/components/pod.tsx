@@ -64,12 +64,12 @@ export function PodView({ id }: { id: string }) {
   return (
     <div className="mx-auto max-w-md space-y-5">
       <div className="card overflow-hidden">
-        <div className="bg-saffron px-5 py-4 text-ink">
+        <div className="bg-saffron px-5 py-4 text-on-accent">
           <Eyebrow>
-            <span className="text-ink/70">Proof of delivery</span>
+            <span className="text-on-accent/70">Proof of delivery</span>
           </Eyebrow>
           <p className="num mt-1 text-2xl font-bold">{j?.containerNo ?? s.load.containerNo}</p>
-          <p className="text-sm text-ink/80">
+          <p className="text-sm text-on-accent/80">
             {s.load.size} container &middot; bilty {s.id}
           </p>
         </div>

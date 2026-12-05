@@ -40,7 +40,7 @@ The name comes from the _bilty_, the lorry receipt every truckload in India move
 Shipper posts a load (form or plain English)
   -> Broker discovers carriers from ENS (carriers.bilty.eth fleet registry, live)
   -> Each carrier agent bids, signing with the key in its ENS addr record
-  -> One counter-offer round: target = median bid - 5% (rule), message written by Claude
+  -> One counter-offer round: target = median bid - 5% (rule), message written by the LLM
   -> Policy engine (rules R1..R8) awards, asks for human approval, or rejects
   -> BiltyEscrow.createJob on Hedera; shipper funds price + fee in USDC
   -> Carrier signs pickup -> escrow pays 30%
@@ -65,7 +65,7 @@ Every step -> HCS jobs topic. Every revenue and cost line -> HCS ledger topic.
 ## Economic model
 
 - **Revenue:** a broker fee on every job (500 bps by default, paid by the escrow at delivery), and per-call x402 payments for `GET /quote` from other agents.
-- **Costs:** Hedera gas for every HCS message and contract call (exact `charged_tx_fee` from the mirror node, batched into one ledger line), Claude API calls (recorded as off-chain cost with token counts), and data bought from other agents over x402.
+- **Costs:** Hedera gas for every HCS message and contract call (exact `charged_tx_fee` from the mirror node, batched into one ledger line), LLM API calls (recorded as off-chain cost with token counts), and data bought from other agents over x402.
 - **External vs internal:** every ledger line carries its counterparty. Payments from the builder's own wallets (the demo shipper, the carriers) are marked internal; the P&L shows revenue from other agents separately.
 - **Runway and adaptive pricing:** runway = treasury (USDC + HBAR at the mirror node rate) / average daily cost. 14 days or more: fee 5%. 7 to 14: fee 7.5% and no optional paid data. 3 to 7: fee 10% and template messages instead of the LLM. Under 3 days: new loads are rejected and the broker says so.
 - All money is integer minor units (`bigint`); the escrow splits 30/70 with the remainder going to the delivery tranche, so nothing is lost to rounding.
@@ -85,7 +85,7 @@ The LLM proposes and explains; deterministic rules decide. No model output moves
 | R7   | Total at or above the shipper's approval threshold: wait for human approval                                 |
 | R8   | Otherwise award                                                                                             |
 
-Claude (Claude Haiku 5.5 through OpenRouter by default, or the Anthropic API) parses free-text loads into a structured load (lane and budget validated, budget capped), writes the counter-offer message (must contain the exact rule price) and explains the award (every USDC amount is checked against the policy result). Each has a template fallback. Code: `packages/shared/src/policy.ts`, `apps/broker/src/llm.ts`.
+An LLM (through OpenRouter by default, or the Anthropic API) parses free-text loads into a structured load (lane and budget validated, budget capped), writes the counter-offer message (must contain the exact rule price) and explains the award (every USDC amount is checked against the policy result). Each has a template fallback. Code: `packages/shared/src/policy.ts`, `apps/broker/src/llm.ts`.
 
 ## Partner integrations
 
@@ -141,7 +141,7 @@ No starter kit or template. Every file was written during the hackathon.
 | [solc-js](https://github.com/ethereum/solc-js)                                                                                                                              | compiling the contract locally           |
 | [OpenZeppelin Contracts](https://openzeppelin.com/contracts)                                                                                                                | SafeERC20, EIP712, ECDSA                 |
 | [x402](https://github.com/coinbase/x402) (`@x402/*` packages)                                                                                                               | paid HTTP on hedera:testnet              |
-| [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript)                                                                                          | Claude API                               |
+| [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript)                                                                                          | LLM fallback when OpenRouter is not set  |
 | [Express](https://expressjs.com/), [cors](https://github.com/expressjs/cors), [zod](https://zod.dev/), [dotenv](https://github.com/motdotla/dotenv), [tsx](https://tsx.is/) | services                                 |
 | [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/)                                                                       | dashboard                                |
 | [qrcode](https://github.com/soldair/node-qrcode)                                                                                                                            | QR code for the delivery page            |

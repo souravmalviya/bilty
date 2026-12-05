@@ -69,7 +69,7 @@ export function JobTimeline({ shipment: s }: { shipment: Shipment }) {
             <span
               className={`relative mt-0.5 grid size-[19px] shrink-0 place-items-center rounded-full text-[10px] ${
                 step.done
-                  ? 'bg-saffron text-ink'
+                  ? 'bg-saffron text-on-accent'
                   : i === current
                     ? 'text-saffron ring-2 ring-saffron/60 animate-pulse-dot'
                     : 'ring-1 ring-line-2'
@@ -108,7 +108,7 @@ export function EventLog({ shipment: s }: { shipment: Shipment }) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-muted">
-                <span className="num mr-1.5 rounded bg-white/5 px-1 text-[10px] text-faint">
+                <span className="num mr-1.5 rounded bg-tint/5 px-1 text-[10px] text-faint">
                   {event.type}
                 </span>
                 {event.text}
