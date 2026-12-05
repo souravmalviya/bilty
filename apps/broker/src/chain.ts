@@ -1,6 +1,8 @@
 // BiltyEscrow and USDC calls on Hedera testnet through the JSON-RPC relay, using viem.
 // The broker key creates jobs and confirms pickups. In demo mode the demo shipper funds jobs
 // and a demo receiver key can sign proof of delivery; both are clearly labelled in the UI.
+// In preview mode (local UI checks only) no transaction is sent: calls return a made-up hash.
+import { randomBytes } from 'node:crypto';
 import {
   createPublicClient,
   createWalletClient,
@@ -24,10 +26,20 @@ function walletFor(account: PrivateKeyAccount) {
 
 const brokerWallet = walletFor(config.brokerAccount);
 
+/** Preview mode only: a stand-in escrow address, so delivery signatures can still be made and checked. */
+const PREVIEW_ESCROW: Address = '0x00000000000000000000000000000000b1170000';
+
+/** Preview mode: no chain call, a short pause and a made-up transaction hash. */
+async function simulated(label: string): Promise<Hex> {
+  await new Promise((resolve) => setTimeout(resolve, 1_200));
+  console.log(`[preview] ${label} simulated, nothing sent to Hedera`);
+  return `0x${randomBytes(32).toString('hex')}`;
+}
+
 export function escrowAddress(): Address {
-  if (!config.escrowAddress)
-    throw new Error('ESCROW_ADDRESS is not set. Deploy BiltyEscrow first.');
-  return config.escrowAddress;
+  if (config.escrowAddress) return config.escrowAddress;
+  if (config.PREVIEW_MODE) return PREVIEW_ESCROW;
+  throw new Error('ESCROW_ADDRESS is not set. Deploy BiltyEscrow first.');
 }
 
 async function confirmed(hash: Hex, label: string, meter: boolean): Promise<Hex> {
@@ -46,6 +58,7 @@ export async function createJob(args: {
   fee: bigint;
   pickupDeadline: number;
 }): Promise<Hex> {
+  if (config.PREVIEW_MODE) return simulated('createJob');
   const hash = await brokerWallet.writeContract({
     address: escrowAddress(),
     abi: biltyEscrowAbi,
@@ -65,6 +78,7 @@ export async function createJob(args: {
 }
 
 export async function confirmPickup(jobIdHex: Hex): Promise<Hex> {
+  if (config.PREVIEW_MODE) return simulated('confirmPickup');
   const hash = await brokerWallet.writeContract({
     address: escrowAddress(),
     abi: biltyEscrowAbi,
@@ -81,6 +95,7 @@ export async function confirmDelivery(args: {
   deliveredAt: number;
   signature: Hex;
 }): Promise<Hex> {
+  if (config.PREVIEW_MODE) return simulated('confirmDelivery');
   const hash = await brokerWallet.writeContract({
     address: escrowAddress(),
     abi: biltyEscrowAbi,
@@ -92,6 +107,7 @@ export async function confirmDelivery(args: {
 }
 
 export async function refund(jobIdHex: Hex): Promise<Hex> {
+  if (config.PREVIEW_MODE) return simulated('refund');
   const hash = await brokerWallet.writeContract({
     address: escrowAddress(),
     abi: biltyEscrowAbi,
@@ -105,6 +121,7 @@ export async function refund(jobIdHex: Hex): Promise<Hex> {
 /** Demo shipper: approve USDC for the escrow, then fund the job. Returns the fund transaction. */
 export async function demoFund(jobIdHex: Hex, total: bigint): Promise<Hex> {
   if (!config.shipperAccount) throw new Error('SHIPPER_PRIVATE_KEY is not set');
+  if (config.PREVIEW_MODE) return simulated(`fund ${total} USDC units`);
   const shipper = walletFor(config.shipperAccount);
   const allowance = await publicClient.readContract({
     address: config.usdcAddress,
@@ -162,14 +179,16 @@ export const ESCROW_STATUS = [
   'Resolved',
 ] as const;
 
-export async function escrowJob(jobIdHex: Hex) {
+/** The job's status inside BiltyEscrow, by name. */
+export async function escrowStatus(jobIdHex: Hex): Promise<(typeof ESCROW_STATUS)[number]> {
+  if (config.PREVIEW_MODE) return 'Funded';
   const job = await publicClient.readContract({
     address: escrowAddress(),
     abi: biltyEscrowAbi,
     functionName: 'getJob',
     args: [jobIdHex],
   });
-  return { ...job, statusName: ESCROW_STATUS[job.status] ?? 'None' };
+  return ESCROW_STATUS[job.status] ?? 'None';
 }
 
 export async function usdcBalance(address: Address): Promise<bigint> {

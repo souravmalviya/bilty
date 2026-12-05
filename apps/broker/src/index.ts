@@ -83,6 +83,7 @@ app.get('/config', (_req, res) =>
       ledger: topicId('ledger') ?? null,
       decisions: topicId('decisions') ?? null,
     },
+    preview: config.PREVIEW_MODE,
     demo: {
       enabled: config.DEMO_MODE,
       shipper: config.shipperAccount

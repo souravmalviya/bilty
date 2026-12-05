@@ -56,6 +56,8 @@ const Env = z.object({
   PUBLIC_BROKER_URL: z.string().default('http://localhost:4000'),
   PUBLIC_WEB_URL: z.string().default('http://localhost:3000'),
   DEMO_MODE: flag(true),
+  /** Local UI checks only: no transactions, made-up hashes, banner on every page. Never for the demo. */
+  PREVIEW_MODE: flag(false),
   AUCTION_WINDOW_MS: z.coerce.number().default(20_000),
   COUNTER_WINDOW_MS: z.coerce.number().default(10_000),
   ON_TIME_WINDOW_MS: z.coerce.number().default(25_000),

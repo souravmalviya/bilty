@@ -100,7 +100,9 @@ export function setRunwayOverride(days: number | null): void {
 export async function finance(force = false): Promise<Finance> {
   if (!force && cached && Date.now() - cached.at < 15_000) return cached.value;
   const [balances, mirrorRate] = await Promise.all([
-    balancesOf(config.BROKER_ACCOUNT_ID),
+    config.PREVIEW_MODE
+      ? Promise.resolve({ tinybars: 100n * 100_000_000n, usdc: 0n })
+      : balancesOf(config.BROKER_ACCOUNT_ID),
     hbarRate(),
   ]);
   // Prefer the HBAR price the broker bought over x402 from another agent; else the mirror node rate.

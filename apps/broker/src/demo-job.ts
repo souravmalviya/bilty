@@ -39,9 +39,11 @@ async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> 
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Timeline lines already printed, so each wait only prints what is new. */
+let seen = 0;
+
 async function waitFor(id: string, statuses: string[], timeoutMs: number): Promise<Shipment> {
   const start = Date.now();
-  let seen = 0;
   while (Date.now() - start < timeoutMs) {
     const s = await api<Shipment>(`/loads/${id}`);
     for (const event of s.timeline.slice(seen))

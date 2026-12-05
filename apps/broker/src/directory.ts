@@ -34,6 +34,7 @@ const localStatus = new Map<string, CarrierStatus>();
 const usdcCache = new Map<string, { at: number; ok: boolean }>();
 
 export async function usdcReady(account: string): Promise<boolean> {
+  if (config.PREVIEW_MODE) return true;
   const hit = usdcCache.get(account);
   if (hit && Date.now() - hit.at < 300_000) return hit.ok;
   const ok = await canReceiveUsdc(account).catch(() => false);

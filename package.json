@@ -25,6 +25,7 @@
     "dev:carriers": "npm run dev --workspace=@bilty/carriers",
     "dev:web": "npm run dev --workspace=@bilty/web",
     "demo:job": "npm run demo:job --workspace=@bilty/broker",
+    "preview": "node scripts/preview.mjs",
     "lint": "eslint . && node scripts/check-em-dash.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
