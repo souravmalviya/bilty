@@ -9,4 +9,5 @@ export * from './lanes.js';
 export * from './pricing.js';
 export * from './ledger.js';
 export * from './hcs.js';
+export * from './ens.js';
 export { biltyEscrowAbi } from './abi/biltyEscrow.js';
