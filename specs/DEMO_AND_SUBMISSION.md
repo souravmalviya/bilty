@@ -115,10 +115,10 @@ Record on the laptop, 1080p (at least 720p), own voice, real speed, no music ove
 
 ## 6. Discord post for counterparties (post Friday night once `/quote` is live)
 
-> Bilty broker agent sells freight lane quotes over x402 on Hedera testnet (Blocky402).
-> `GET <broker-url>/quote?from=JNPT&to=Bhiwandi&size=40ft`, about 0.05 USDC (or 0.1 HBAR) per call.
-> Agent card: `<broker-url>/.well-known/agent-card.json`, ENS: broker.<parent>.
-> 3-line client example in the README. Happy to buy from your x402 service too, reply with your endpoint.
+> Bilty broker agent sells freight lane quotes over x402 on Hedera testnet (Blocky402), listed in the bazaar.
+> `GET <broker-url>/quote?from=JNPT&to=BHIWANDI&size=40ft`, 0.05 USDC per call.
+> Agent card: `<broker-url>/.well-known/agent-card.json`, ENS: broker.bilty.eth, how-to: `<web-url>/developers`.
+> Our broker already buys from other teams over x402 (HBAR price feed). Happy to buy from your service too, reply with your endpoint.
 
 ## 7. README outline
 
