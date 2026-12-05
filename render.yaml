@@ -1,0 +1,80 @@
+# Render blueprint: the broker and carrier agents as two always-on web services.
+# Secrets are marked sync: false and are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: bilty-broker
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build --workspace=@bilty/shared
+    startCommand: npm run start --workspace=@bilty/broker
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: HEDERA_NETWORK
+        value: testnet
+      - key: DIRECTORY_MODE
+        value: ens
+      - key: ENS_PARENT_NAME
+        value: bilty.eth
+      - key: BROKER_ACCOUNT_ID
+        sync: false
+      - key: BROKER_PRIVATE_KEY
+        sync: false
+      - key: SHIPPER_ACCOUNT_ID
+        sync: false
+      - key: SHIPPER_PRIVATE_KEY
+        sync: false
+      - key: RECEIVER_PRIVATE_KEY
+        sync: false
+      - key: CARRIER1_ACCOUNT_ID
+        sync: false
+      - key: CARRIER2_ACCOUNT_ID
+        sync: false
+      - key: CARRIER3_ACCOUNT_ID
+        sync: false
+      - key: HCS_TOPIC_JOBS
+        sync: false
+      - key: HCS_TOPIC_LEDGER
+        sync: false
+      - key: HCS_TOPIC_DECISIONS
+        sync: false
+      - key: ESCROW_ADDRESS
+        sync: false
+      - key: ENS_CARRIERS_FROM_BLOCK
+        sync: false
+      - key: BROKER_AGENT_ID
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PUBLIC_BROKER_URL
+        sync: false
+      - key: PUBLIC_WEB_URL
+        sync: false
+
+  - type: web
+    name: bilty-carriers
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build --workspace=@bilty/shared
+    startCommand: npm run start --workspace=@bilty/carriers
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: ENS_PARENT_NAME
+        value: bilty.eth
+      - key: CARRIER1_PRIVATE_KEY
+        sync: false
+      - key: CARRIER2_PRIVATE_KEY
+        sync: false
+      - key: CARRIER3_PRIVATE_KEY
+        sync: false
+      - key: CARRIER1_ACCOUNT_ID
+        sync: false
+      - key: CARRIER2_ACCOUNT_ID
+        sync: false
+      - key: CARRIER3_ACCOUNT_ID
+        sync: false
+      - key: PUBLIC_CARRIERS_URL
+        sync: false
