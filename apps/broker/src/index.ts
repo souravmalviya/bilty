@@ -39,6 +39,9 @@ import { store } from './store.js';
 import { quotePaywall } from './x402.js';
 
 const app = express();
+// Hosting terminates HTTPS in front of the app: trust X-Forwarded-Proto so the x402 resource URL
+// (and the bazaar listing) use https.
+app.set('trust proxy', true);
 app.use(cors({ exposedHeaders: ['PAYMENT-REQUIRED', 'PAYMENT-RESPONSE', 'X-PAYMENT-RESPONSE'] }));
 app.use(express.json({ limit: '64kb' }));
 
