@@ -1,0 +1,21 @@
+{
+  "name": "@bilty/ens-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bilty ENS identity on Sepolia (ENSv2): parent name, broker and carrier fleet subtree, agent records and record-level delegation to the broker.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "setup": "tsx src/setup.ts",
+    "status": "tsx src/set-status.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bilty/shared": "^0.1.0",
+    "dotenv": "^18.0.10",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
