@@ -5,6 +5,7 @@ export type JobStatus =
   | 'BIDDING'
   | 'COUNTER'
   | 'NEEDS_APPROVAL'
+  | 'AWARDING'
   | 'AWARDED'
   | 'REJECTED'
   | 'FUNDED'
@@ -177,6 +178,8 @@ export interface BrokerConfig {
   network: string;
   broker: { accountId: string; address: string; ens: string };
   escrow: string | null;
+  /** Local preview: the chain is simulated. */
+  preview?: boolean;
   usdc: { tokenId: string; address: string };
   topics: { jobs: string | null; ledger: string | null; decisions: string | null };
   demo: {

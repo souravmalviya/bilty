@@ -76,6 +76,8 @@ export type JobStatus =
   | 'BIDDING'
   | 'COUNTER'
   | 'NEEDS_APPROVAL'
+  /** The policy awarded the load and the escrow job is being created on-chain. */
+  | 'AWARDING'
   | 'AWARDED'
   | 'REJECTED'
   | 'FUNDED'

@@ -58,6 +58,14 @@ export function JobActions({
         <p className="text-sm text-muted">The broker is running the auction. Nothing to do yet.</p>
       );
       break;
+    case 'AWARDING':
+      body = (
+        <p className="text-sm text-muted">
+          The rules picked a winner. The broker is creating the escrow job on Hedera; funding opens
+          as soon as it is confirmed.
+        </p>
+      );
+      break;
     case 'NEEDS_APPROVAL':
       body = (
         <>

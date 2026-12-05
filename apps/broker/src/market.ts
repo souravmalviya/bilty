@@ -332,7 +332,7 @@ async function decide(id: string, carriers: Map<string, CarrierEntry>): Promise<
     };
     s.status =
       result.decision === 'award'
-        ? 'AWARDED'
+        ? 'AWARDING'
         : result.decision === 'needs_approval'
           ? 'NEEDS_APPROVAL'
           : 'REJECTED';
@@ -372,6 +372,10 @@ async function award(id: string, carriers?: Map<string, CarrierEntry>): Promise<
   const shipment = store.get(id)!;
   const winner = shipment.decision?.result.winner;
   if (!winner) throw new MarketError('Nothing to award');
+  // AWARDED only once the escrow job exists on-chain; until then the shipper cannot fund it.
+  store.update(id, (s) => {
+    s.status = 'AWARDING';
+  });
   const bid = shipment.auction.bids.find((b) => b.carrierName === winner.carrierName)!;
   const feeBps = shipment.decision!.feeBps;
   const breakdown = priceBreakdown(winner.price, feeBps);
@@ -487,9 +491,8 @@ export async function fundWithDemoShipper(id: string): Promise<Shipment> {
 /** A shipper funded from its own wallet (for example MetaMask). Checked on-chain. */
 export async function confirmFunded(id: string, tx: string): Promise<Shipment> {
   const shipment = requireJob(id, 'AWARDED');
-  const onchain = await chain.escrowJob(shipment.job.jobIdHex);
-  if (onchain.statusName !== 'Funded')
-    throw new MarketError(`Escrow shows ${onchain.statusName}, not Funded`);
+  const onchain = await chain.escrowStatus(shipment.job.jobIdHex);
+  if (onchain !== 'Funded') throw new MarketError(`Escrow shows ${onchain}, not Funded`);
   await markFunded(id, tx);
   return store.get(id)!;
 }
@@ -595,7 +598,7 @@ export async function proofOfDelivery(
     id,
     'decisions',
     'REPUTATION',
-    `${shipment.job.carrierName} reputation now ${outcome.reputation.jobs} jobs, ${(outcome.reputation.onTimeBps / 100).toFixed(1)}% on time.`,
+    `${shipment.job.carrierName} reputation now ${outcome.reputation.jobs} ${outcome.reputation.jobs === 1 ? 'job' : 'jobs'}, ${(outcome.reputation.onTimeBps / 100).toFixed(1)}% on time.`,
     { carrier: shipment.job.carrierName, rep: outcome.reputation },
     outcome.tx,
   );

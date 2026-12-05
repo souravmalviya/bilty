@@ -57,6 +57,7 @@ export const STATUS: Record<JobStatus, { label: string; tone: Tone; live?: boole
   BIDDING: { label: 'Bidding', tone: 'saffron', live: true },
   COUNTER: { label: 'Counter-offer', tone: 'saffron', live: true },
   NEEDS_APPROVAL: { label: 'Needs approval', tone: 'warn' },
+  AWARDING: { label: 'Creating escrow job', tone: 'info', live: true },
   AWARDED: { label: 'Awaiting funding', tone: 'info' },
   REJECTED: { label: 'No award', tone: 'stop' },
   FUNDED: { label: 'Truck on the way', tone: 'info', live: true },
