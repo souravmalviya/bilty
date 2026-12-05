@@ -1,0 +1,29 @@
+{
+  "name": "@bilty/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bilty dashboard: post loads, watch live auctions, follow escrow jobs, broker P&L, ENS agent profiles and the receiver proof-of-delivery page.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bilty/shared": "^0.1.0",
+    "next": "^16.5.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+
+/* Bilty design tokens: a dark freight control room with one saffron accent. */
+@theme {
+  --color-ink: #0a0c0f;
+  --color-panel: #111419;
+  --color-panel-2: #161a21;
+  --color-line: #222832;
+  --color-line-2: #2e3542;
+  --color-text: #eceff4;
+  --color-muted: #8b95a5;
+  --color-faint: #5b6473;
+  --color-saffron: #ff9f1c;
+  --color-saffron-2: #ffc067;
+  --color-go: #3ddc97;
+  --color-stop: #ff6b6b;
+  --color-info: #6ea8fe;
+  --color-warn: #ffd166;
+  --color-paper: #f4eee2;
+  --color-paper-ink: #2a241b;
+
+  --font-display: var(--font-display-family), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-family), ui-monospace, SFMono-Regular, monospace;
+
+  --animate-slide-in: slide-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pulse-dot: pulse-dot 1.6s ease-out infinite;
+  --animate-stamp: stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.8);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-14deg) scale(1);
+  }
+}
+
+@keyframes drive {
+  0% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  100% {
+    transform: translateX(-6px);
+  }
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 420px at 8% -8%, rgb(255 159 28 / 0.11), transparent 62%),
+    radial-gradient(700px 360px at 100% 0%, rgb(110 168 254 / 0.07), transparent 60%);
+}
+
+::selection {
+  background: rgb(255 159 28 / 0.35);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+}
+
+.grid-lines {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+
+/* The bilty receipt: a paper lorry receipt with a perforated edge. */
+.paper {
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  border-radius: 14px;
+  position: relative;
+}
+
+.perforation {
+  height: 14px;
+  background-image: radial-gradient(circle at 7px 7px, var(--color-ink) 5px, transparent 5.5px);
+  background-size: 14px 14px;
+  background-repeat: repeat-x;
+}
+
+.truck-drive {
+  animation: drive 2.4s ease-in-out infinite;
+}
+
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-ink),
+    0 0 0 4px var(--color-saffron);
+}

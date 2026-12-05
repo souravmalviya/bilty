@@ -14,6 +14,8 @@ export default defineConfig(
     '**/artifacts/',
     '**/cache/',
     '**/typechain-types/',
+    '**/out/',
+    '**/next-env.d.ts',
   ]),
   js.configs.recommended,
   tseslint.configs.recommended,
