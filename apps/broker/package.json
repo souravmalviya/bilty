@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
+    "demo:job": "tsx src/demo-job.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

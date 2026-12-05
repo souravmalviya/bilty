@@ -18,6 +18,13 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "setup:hedera": "npm run setup --workspace=@bilty/hedera-scripts",
+    "deploy:escrow": "npm run deploy:testnet --workspace=@bilty/contracts",
+    "setup:ens": "npm run setup --workspace=@bilty/ens-scripts",
+    "register:agent": "npm run register-agent --workspace=@bilty/hedera-scripts",
+    "dev:broker": "npm run dev --workspace=@bilty/broker",
+    "dev:carriers": "npm run dev --workspace=@bilty/carriers",
+    "dev:web": "npm run dev --workspace=@bilty/web",
+    "demo:job": "npm run demo:job --workspace=@bilty/broker",
     "lint": "eslint . && node scripts/check-em-dash.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
