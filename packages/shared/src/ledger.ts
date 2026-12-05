@@ -73,7 +73,8 @@ export const MIN_DAILY_COST_USD_MICROS = 50_000n;
 
 /**
  * Average daily cost over the trailing window (default 3 days). If the broker is younger than
- * the window, the cost is spread over its actual age (at least one hour).
+ * the window, the cost is spread over its actual age, counted as at least one full day, so one
+ * busy hour is not mistaken for a daily burn rate.
  */
 export function averageDailyCostUsd(
   entries: readonly LedgerEntry[],
@@ -84,7 +85,7 @@ export function averageDailyCostUsd(
   const windowStart = now - windowDays * DAY_MS;
   const costs = entries.filter((e) => e.type === 'COST' && e.ts >= windowStart);
   const firstTs = entries.reduce((min, e) => Math.min(min, e.ts), now);
-  const spanMs = Math.max(3_600_000, Math.min(now - firstTs, windowDays * DAY_MS));
+  const spanMs = Math.max(DAY_MS, Math.min(now - firstTs, windowDays * DAY_MS));
   const total = costs.reduce((sum, e) => sum + entryUsdMicros(e, rate), 0n);
   const daily = (total * BigInt(DAY_MS)) / BigInt(spanMs);
   return daily > MIN_DAILY_COST_USD_MICROS ? daily : MIN_DAILY_COST_USD_MICROS;

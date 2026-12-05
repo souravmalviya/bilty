@@ -58,6 +58,9 @@ describe('ledger maths', () => {
     ];
     expect(averageDailyCostUsd(costs, RATE, NOW)).toBe(300_000n); // 0.6 USD over 2 days
     expect(averageDailyCostUsd([], RATE, NOW)).toBe(MIN_DAILY_COST_USD_MICROS);
+    // One busy hour on day one counts as that day's cost, not as an hourly rate times 24.
+    const firstHour = [entry({ type: 'COST', kind: 'gas', amount: 100_000n, ts: NOW - 3_600_000 })];
+    expect(averageDailyCostUsd(firstHour, RATE, NOW)).toBe(100_000n);
   });
 
   it('turns runway into a pricing tier', () => {
