@@ -19,8 +19,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#0a0c0f' };
 
-// Applies a saved light theme before first paint, so the page does not flash dark.
-const THEME_SCRIPT = `try{if(localStorage.getItem('bilty-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
+// Applies the saved theme before first paint, so the page does not flash dark. A ?theme=light or
+// ?theme=dark link sets and saves the choice (handy for sharing or recording a demo).
+const THEME_SCRIPT = `try{var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark')localStorage.setItem('bilty-theme',q);if(localStorage.getItem('bilty-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
