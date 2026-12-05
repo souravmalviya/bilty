@@ -25,13 +25,14 @@ The name comes from the _bilty_, the lorry receipt every truckload in India move
 
 ### First real jobs (proof)
 
-| Step                                                                  | Transaction                                                                                                            |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Escrow funded with 1.6275 USDC                                        | [HashScan](https://hashscan.io/testnet/transaction/0x8923a672761e16ab680e4ec3d4343a59bf5db4244865bfc71147bc69285aba2e) |
-| 30% to the carrier at pickup                                          | [HashScan](https://hashscan.io/testnet/transaction/0x19a90538443deeda0ee0bde105b25c1a05bc2a914862c5fd816aeea98ee1ed71) |
-| 70% to the carrier and the fee to the broker at signed delivery       | [HashScan](https://hashscan.io/testnet/transaction/0x03d899c228dd23e5358f9944ec8015f2a220d45894d5d374f93c6ef59b5dcf13) |
-| Broker pays another team's agent over x402 (HBAR price feed)          | [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796481845-035950743)                                   |
-| Broker writes the carrier's reputation to ENS with its delegated role | [Etherscan](https://sepolia.etherscan.io/tx/0x70f37b77e0e3e65077ce1b7f3010a03557f1c184989b48267c3b87777bbfcca1)        |
+| Step                                                                                           | Transaction                                                                                                            |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Escrow funded with 1.6275 USDC                                                                 | [HashScan](https://hashscan.io/testnet/transaction/0x8923a672761e16ab680e4ec3d4343a59bf5db4244865bfc71147bc69285aba2e) |
+| 30% to the carrier at pickup                                                                   | [HashScan](https://hashscan.io/testnet/transaction/0x19a90538443deeda0ee0bde105b25c1a05bc2a914862c5fd816aeea98ee1ed71) |
+| 70% to the carrier and the fee to the broker at signed delivery                                | [HashScan](https://hashscan.io/testnet/transaction/0x03d899c228dd23e5358f9944ec8015f2a220d45894d5d374f93c6ef59b5dcf13) |
+| Broker pays another team's agent over x402 (HBAR price feed)                                   | [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796481845-035950743)                                   |
+| Broker sells a lane quote over x402 (test buy by the demo shipper, booked as internal revenue) | [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796492372-121446043)                                   |
+| Broker writes the carrier's reputation to ENS with its delegated role                          | [Etherscan](https://sepolia.etherscan.io/tx/0x70f37b77e0e3e65077ce1b7f3010a03557f1c184989b48267c3b87777bbfcca1)        |
 
 ## How it works
 
