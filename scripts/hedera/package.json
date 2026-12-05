@@ -10,11 +10,13 @@
     "associate": "tsx src/associate-usdc.ts",
     "topics": "tsx src/create-topics.ts",
     "setup": "npm run accounts && npm run associate && npm run topics",
+    "register-agent": "tsx src/register-agent.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "^2.91.0",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "viem": "^2.58.10"
   },
   "devDependencies": {
     "tsx": "^4.23.15"
