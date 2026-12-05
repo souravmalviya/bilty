@@ -1,7 +1,9 @@
-// The LLM proposes and explains; deterministic code decides. Claude is used for three things:
+// The LLM proposes and explains; deterministic code decides. The model is used for three things:
 // turning free text into a load, writing the counter-offer message, and explaining an award.
 // Every output is validated (and numbers are checked against the policy result) before use,
 // with a template fallback. LLM spend is written to the ledger as an off-chain cost.
+// Provider: OpenRouter when OPENROUTER_API_KEY is set (default model Claude Haiku 5.5), else the
+// Anthropic API when ANTHROPIC_API_KEY is set, else templates only.
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import {
@@ -16,38 +18,137 @@ import {
 import { config } from './config.js';
 import { record } from './ledger.js';
 
-const client = config.ANTHROPIC_API_KEY
-  ? new Anthropic({ apiKey: config.ANTHROPIC_API_KEY })
-  : null;
+type Provider = 'openrouter' | 'anthropic';
 
-/** List prices in USD micros per million tokens. */
+const provider: Provider | null = config.OPENROUTER_API_KEY
+  ? 'openrouter'
+  : config.ANTHROPIC_API_KEY
+    ? 'anthropic'
+    : null;
+const model = provider === 'openrouter' ? config.OPENROUTER_MODEL : config.LLM_MODEL;
+const anthropic =
+  provider === 'anthropic' ? new Anthropic({ apiKey: config.ANTHROPIC_API_KEY! }) : null;
+
+/** List prices in USD micros per million tokens, used when the provider reports no cost. */
 const PRICES: Record<string, { input: bigint; output: bigint }> = {
   'claude-opus-5-5': { input: 4_000_000n, output: 20_000_000n },
   'claude-haiku-5-5': { input: 100_000n, output: 500_000n },
+  'anthropic/claude-opus-5.5': { input: 4_000_000n, output: 20_000_000n },
+  'anthropic/claude-sonnet-5.5': { input: 2_000_000n, output: 10_000_000n },
+  'anthropic/claude-haiku-5.5': { input: 100_000n, output: 500_000n },
 };
 
 /** Hard cap on what a parsed budget may be, whatever the text says. */
 const MAX_BUDGET = 20_000_000n;
 
-async function recordUsage(
-  purpose: string,
-  usage: { input_tokens: number; output_tokens: number },
-  jobId?: string,
-): Promise<void> {
-  const price = PRICES[config.LLM_MODEL] ?? PRICES['claude-opus-5-5']!;
+interface Completion {
+  text: string;
+  inputTokens: number;
+  outputTokens: number;
+  /** Exact cost reported by the provider (OpenRouter), in USD micros. */
+  costUsdMicros: bigint | null;
+  refused: boolean;
+}
+
+/** One model call. With `schema`, the reply must be JSON matching it (structured outputs). */
+async function complete(request: {
+  system: string;
+  prompt: string;
+  maxTokens: number;
+  schema?: Record<string, unknown>;
+}): Promise<Completion> {
+  if (provider === 'openrouter') {
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${config.OPENROUTER_API_KEY}`,
+        'content-type': 'application/json',
+        'HTTP-Referer': config.PUBLIC_WEB_URL,
+        'X-Title': 'Bilty',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: request.maxTokens,
+        messages: [
+          { role: 'system', content: request.system },
+          { role: 'user', content: request.prompt },
+        ],
+        ...(request.schema
+          ? {
+              response_format: {
+                type: 'json_schema',
+                json_schema: { name: 'result', strict: true, schema: request.schema },
+              },
+            }
+          : {}),
+        usage: { include: true },
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!response.ok) {
+      throw new Error(`OpenRouter ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    }
+    const body = (await response.json()) as {
+      choices?: {
+        message?: { content?: string | null; refusal?: string | null };
+        finish_reason?: string | null;
+      }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
+    };
+    const choice = body.choices?.[0];
+    const cost = body.usage?.cost;
+    return {
+      text: choice?.message?.content ?? '',
+      inputTokens: body.usage?.prompt_tokens ?? 0,
+      outputTokens: body.usage?.completion_tokens ?? 0,
+      costUsdMicros:
+        typeof cost === 'number' && Number.isFinite(cost)
+          ? BigInt(Math.round(cost * 1_000_000))
+          : null,
+      refused: Boolean(choice?.message?.refusal) || choice?.finish_reason === 'content_filter',
+    };
+  }
+  if (anthropic) {
+    const response = await anthropic.messages.create({
+      model,
+      max_tokens: request.maxTokens,
+      system: request.system,
+      output_config: request.schema
+        ? { effort: 'low', format: { type: 'json_schema', schema: request.schema } }
+        : { effort: 'low' },
+      messages: [{ role: 'user', content: request.prompt }],
+    });
+    return {
+      text: response.content
+        .filter((block) => block.type === 'text')
+        .map((block) => block.text)
+        .join(''),
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens,
+      costUsdMicros: null,
+      refused: response.stop_reason === 'refusal',
+    };
+  }
+  throw new Error('No LLM provider configured');
+}
+
+async function recordUsage(purpose: string, completion: Completion, jobId?: string): Promise<void> {
+  const price = PRICES[model] ?? PRICES['anthropic/claude-haiku-5.5']!;
   const cost =
-    (BigInt(usage.input_tokens) * price.input + BigInt(usage.output_tokens) * price.output) /
-    1_000_000n;
+    completion.costUsdMicros ??
+    (BigInt(completion.inputTokens) * price.input +
+      BigInt(completion.outputTokens) * price.output) /
+      1_000_000n;
   if (cost <= 0n) return;
   await record({
     type: 'COST',
     kind: 'llm_offchain',
     amount: cost,
     asset: 'USDC',
-    counterparty: 'anthropic-api',
+    counterparty: provider === 'openrouter' ? 'openrouter' : 'anthropic-api',
     external: false,
     tx: null,
-    note: `${purpose}: ${usage.input_tokens} in, ${usage.output_tokens} out tokens (off-chain)`,
+    note: `${purpose} (${model}): ${completion.inputTokens} in, ${completion.outputTokens} out tokens, off-chain`,
     ...(jobId ? { jobId } : {}),
   });
 }
@@ -65,22 +166,12 @@ async function writeText(
   prompt: string,
   jobId?: string,
 ): Promise<string | null> {
-  if (!client) return null;
+  if (!provider) return null;
   try {
-    const response = await client.messages.create({
-      model: config.LLM_MODEL,
-      max_tokens: 1_500,
-      system,
-      output_config: { effort: 'low' },
-      messages: [{ role: 'user', content: prompt }],
-    });
-    void recordUsage(purpose, response.usage, jobId);
-    if (response.stop_reason === 'refusal') return null;
-    const text = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join(' ');
-    return text ? clean(text) : null;
+    const completion = await complete({ system, prompt, maxTokens: 1_500 });
+    void recordUsage(purpose, completion, jobId);
+    if (completion.refused) return null;
+    return completion.text ? clean(completion.text) : null;
   } catch (error) {
     console.error(`[llm] ${purpose} failed:`, (error as Error).message);
     return null;
@@ -190,28 +281,24 @@ function parseWithRules(text: string): LoadDraft | null {
 }
 
 export async function parseLoadText(text: string, useLlm: boolean): Promise<LoadDraft | null> {
-  if (!client || !useLlm) return parseWithRules(text);
+  if (!provider || !useLlm) return parseWithRules(text);
   try {
     const lanes = LANES.map(
       (l) => `${l.from} -> ${l.to} (${laneLabel(l)}, about ${l.distanceKm} km)`,
     ).join('\n');
-    const response = await client.messages.create({
-      model: config.LLM_MODEL,
-      max_tokens: 2_000,
+    const completion = await complete({
       system:
         'You convert a shipper message about moving one shipping container in India into a structured load. ' +
         `Known lanes (use these codes exactly):\n${lanes}\n` +
         'If the message does not clearly match one known lane, set understood to false. ' +
-        'If no budget is given, use "6". If no container size is given, use 40ft.',
-      messages: [{ role: 'user', content: text.slice(0, 1_000) }],
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: PARSED_LOAD_SCHEMA } },
+        'If no budget is given, use "6". If no container size is given, use 40ft. Reply with JSON only.',
+      prompt: text.slice(0, 1_000),
+      maxTokens: 2_000,
+      schema: PARSED_LOAD_SCHEMA,
     });
-    void recordUsage('parse load', response.usage);
-    if (response.stop_reason === 'refusal') return parseWithRules(text);
-    const json = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join('');
+    void recordUsage('parse load', completion);
+    if (completion.refused) return parseWithRules(text);
+    const json = completion.text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '');
     const result = ParsedLoad.safeParse(JSON.parse(json));
     const parsed = result.success ? result.data : null;
     if (!parsed || !parsed.understood) return parseWithRules(text);
@@ -315,4 +402,6 @@ export async function explainDecision(
   return { text, writtenBy: 'llm' };
 }
 
-export const llmEnabled = Boolean(client);
+export const llmEnabled = provider !== null;
+export const llmProvider = provider;
+export const llmModel = provider ? model : null;

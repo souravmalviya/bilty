@@ -45,8 +45,10 @@ services:
         sync: false
       - key: BROKER_AGENT_ID
         sync: false
-      - key: ANTHROPIC_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
+      - key: OPENROUTER_MODEL
+        value: anthropic/claude-haiku-5.5
       - key: PUBLIC_BROKER_URL
         sync: false
       - key: PUBLIC_WEB_URL

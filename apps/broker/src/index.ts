@@ -22,7 +22,7 @@ import {
   loadLedgerFromHcs,
   setRunwayOverride,
 } from './ledger.js';
-import { llmEnabled, parseLoadText } from './llm.js';
+import { llmEnabled, llmModel, llmProvider, parseLoadText } from './llm.js';
 import {
   approve,
   confirmFunded,
@@ -93,7 +93,7 @@ app.get('/config', (_req, res) =>
     },
     directory: config.DIRECTORY_MODE,
     ensParent: config.ENS_PARENT_NAME,
-    llm: { enabled: llmEnabled, model: config.LLM_MODEL },
+    llm: { enabled: llmEnabled, provider: llmProvider, model: llmModel },
     auction: { windowMs: config.AUCTION_WINDOW_MS, counterWindowMs: config.COUNTER_WINDOW_MS },
     hashscan: { broker: hashscanUrl('account', config.BROKER_ACCOUNT_ID) },
   }),

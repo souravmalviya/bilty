@@ -189,7 +189,7 @@ export interface BrokerConfig {
   };
   directory: 'ens' | 'local';
   ensParent: string;
-  llm: { enabled: boolean; model: string };
+  llm: { enabled: boolean; provider: 'openrouter' | 'anthropic' | null; model: string | null };
   auction: { windowMs: number; counterWindowMs: number };
   hashscan: { broker: string };
 }

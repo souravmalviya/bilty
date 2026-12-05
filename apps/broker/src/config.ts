@@ -51,6 +51,8 @@ const Env = z.object({
   DIRECTORY_MODE: z.enum(['ens', 'local']).default('local'),
   CARRIERS_DIRECTORY_URL: z.string().default('http://localhost:4100/carriers'),
   ANTHROPIC_API_KEY: optional,
+  OPENROUTER_API_KEY: optional,
+  OPENROUTER_MODEL: z.string().default('anthropic/claude-haiku-5.5'),
   LLM_MODEL: z.string().default('claude-opus-5-5'),
   PORT: z.coerce.number().default(4000),
   PUBLIC_BROKER_URL: z.string().default('http://localhost:4000'),
