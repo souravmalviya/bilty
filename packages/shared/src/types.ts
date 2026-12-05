@@ -123,6 +123,8 @@ export interface LedgerEntry {
   /** Hedera transaction id, or null for off-chain costs such as LLM calls. */
   tx: string | null;
   jobId?: string;
+  /** Short context, for example "3 transactions" for a batched gas line. */
+  note?: string;
   ts: UnixMs;
 }
 

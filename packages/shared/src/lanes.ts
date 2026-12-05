@@ -1,6 +1,6 @@
 // Demo freight lanes from Indian ports and container freight stations to industrial areas.
 // Distances are approximate road distances, labelled as such in the UI.
-import type { ContainerSize } from './types.js';
+import type { ContainerSize, UsdcMinor } from './types.js';
 
 export interface Lane {
   from: string;
@@ -51,4 +51,14 @@ export function findLane(from: string, to: string): Lane | undefined {
 
 export function laneLabel(lane: Pick<Lane, 'fromName' | 'toName'>): string {
   return `${lane.fromName} to ${lane.toName}`;
+}
+
+/**
+ * Rough cost of running a truck on a lane, in USDC minor units, scaled down to testnet demo
+ * amounts (a few USDC per load). Carriers add their own margin; the paid quote uses it as a base.
+ */
+export function laneBaseCost(distanceKm: number, size: ContainerSize): UsdcMinor {
+  const fixed = 800_000n; // 0.80 USDC per trip
+  const perKm = size === '40ft' ? 12_000n : 9_000n; // 0.012 or 0.009 USDC per km
+  return fixed + perKm * BigInt(Math.round(distanceKm));
 }

@@ -79,6 +79,7 @@ export function ledgerEntryToHcs(entry: LedgerEntry): HcsMessage {
     cp: entry.counterparty,
     ext: entry.external,
     tx: entry.tx,
+    ...(entry.note ? { note: entry.note } : {}),
   };
 }
 
@@ -94,6 +95,7 @@ export function ledgerEntryFromHcs(message: HcsMessage): LedgerEntry | null {
       external: message['ext'] === true,
       tx: typeof message['tx'] === 'string' ? message['tx'] : null,
       ...(message.job ? { jobId: message.job } : {}),
+      ...(typeof message['note'] === 'string' ? { note: message['note'] } : {}),
       ts: message.ts,
     };
   } catch {
