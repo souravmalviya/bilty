@@ -9,12 +9,12 @@ ETHGlobal asks every project to say which parts were built with AI help. This fi
 ## How I work with it
 
 - I wrote the product plan and make the product and design decisions (`specs/DISPATCH_BUILD_PLAN.md`).
-- Claude Code drafts code and docs one small step at a time and explains each file. I review every step, run it and commit it myself, so the git history shows how the project was built.
-- Claude Code also checked testnet endpoints, contract addresses and package versions live before they were written down, so nothing is guessed.
+- Claude Code drafts code and docs one small step at a time and explains each file. Until Dec 5 I committed every step myself; from Dec 5 (Saturday) I asked Claude Code to commit and push directly, still in small commits, so the git history shows how the project was built.
+- Claude Code also checked testnet endpoints, contract addresses, contract interfaces and package versions live before they were written down, so nothing is guessed.
 
 ## AI at runtime (part of the product)
 
-The broker agent will call the Claude API to parse free-text loads and write negotiation messages and award explanations. Its output is validated and never moves money: deterministic code decides. Details are added when that code exists.
+The broker agent calls the Claude API (`claude-opus-5-5`) to parse free-text loads into a structured load, write the counter-offer message and explain the award. Its output is validated (lane, budget cap, exact prices) and never moves money: deterministic code decides. Every call is recorded as an off-chain cost in the broker's ledger. Code: `apps/broker/src/llm.ts`.
 
 ## Files and parts
 
@@ -27,3 +27,10 @@ The broker agent will call the Claude API to parse free-text loads and write neg
 | `README.md`, `AI_USAGE.md`, `LICENSE`                                                                                                                         | Claude Code, reviewed by Sourav | Skeletons drafted in Phase 1 step 1, filled in as the build goes                                                             |
 | `packages/shared` (types, money helpers, auction scoring, policy engine, tests)                                                                               | Claude Code, reviewed by Sourav | Drafted in Phase 1 step 4 from the rules in `specs/DESIGN.md` sections 3 and 6. Scores in the tests were worked out by hand. |
 | `scripts/hedera` (account creation, USDC association, HCS topics)                                                                                             | Claude Code, reviewed by Sourav | Drafted in Phase 1 step 3. SDK methods checked against the installed `@hiero-ledger/sdk` 2.91.0 type definitions.            |
+| `packages/contracts` (BiltyEscrow, tests, compile and deploy scripts, CI) | Claude Code, reviewed by Sourav | Drafted on Dec 5 from `specs/DESIGN.md` section 5. Tests run in GitHub Actions. |
+| `packages/shared` additions (EIP-712 types, lanes, pricing tiers, ledger maths, HCS format, ENSv2 helpers) | Claude Code, reviewed by Sourav | Drafted on Dec 5. ENSv2 signatures read from ensdomains/contracts-v2 at the deployed commit. |
+| `apps/broker` (auction, escrow, HCS, ledger, LLM layer, x402, agent card, ENS discovery, demo script) | Claude Code, reviewed by Sourav | Drafted on Dec 5. x402 and SDK APIs checked against the installed packages. |
+| `apps/carriers` (three carrier agents) | Claude Code, reviewed by Sourav | Drafted on Dec 5. |
+| `apps/web` (dashboard, live auction, bilty receipt, P&L, agents, POD page) | Claude Code, reviewed by Sourav | Drafted on Dec 5. Design and copy by Claude Code, direction by Sourav. |
+| `scripts/ens` (ENSv2 setup, delegation, suspension) | Claude Code, reviewed by Sourav | Drafted on Dec 5. |
+| `render.yaml`, `apps/web/vercel.json` | Claude Code, reviewed by Sourav | Deployment config drafted on Dec 5. |
