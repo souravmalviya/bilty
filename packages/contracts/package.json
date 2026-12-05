@@ -1,0 +1,23 @@
+{
+  "name": "@bilty/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BiltyEscrow: USDC escrow for freight jobs on Hedera EVM, with staged payouts and signed proof of delivery.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "compile": "tsx scripts/compile.ts",
+    "test": "hardhat test",
+    "typecheck": "tsc -p tsconfig.json",
+    "deploy:testnet": "tsx scripts/compile.ts && tsx scripts/deploy.ts"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "@openzeppelin/contracts": "^5.6.1",
+    "dotenv": "^18.0.10",
+    "hardhat": "^3.24.0",
+    "solc": "^0.8.28",
+    "tsx": "^4.23.15",
+    "viem": "^2.58.10"
+  }
+}
