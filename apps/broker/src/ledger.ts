@@ -17,6 +17,7 @@ import {
 } from '@bilty/shared';
 import { config } from './config.js';
 import { balancesOf, gasMeter, hbarRate, mirrorGet, publish, topicId } from './hedera.js';
+import { boughtHbarPrice } from './inputs.js';
 
 const entries: LedgerEntry[] = [];
 export const ledgerEvents = new EventEmitter();
@@ -82,6 +83,8 @@ export interface Finance {
   simulated: boolean;
   tier: TierPolicy;
   pnl: PnlSummary;
+  /** Where the HBAR price used for the treasury came from. */
+  priceSource: string;
 }
 
 let runwayOverride: number | null = null;
@@ -96,7 +99,15 @@ export function setRunwayOverride(days: number | null): void {
 
 export async function finance(force = false): Promise<Finance> {
   if (!force && cached && Date.now() - cached.at < 15_000) return cached.value;
-  const [balances, rate] = await Promise.all([balancesOf(config.BROKER_ACCOUNT_ID), hbarRate()]);
+  const [balances, mirrorRate] = await Promise.all([
+    balancesOf(config.BROKER_ACCOUNT_ID),
+    hbarRate(),
+  ]);
+  // Prefer the HBAR price the broker bought over x402 from another agent; else the mirror node rate.
+  const bought = boughtHbarPrice();
+  const rate: HbarRate = bought
+    ? { centEquivalent: Math.round(bought.usdPerHbar * 1_000_000), hbarEquivalent: 10_000 }
+    : mirrorRate;
   const treasuryUsd = balances.usdc + tinybarsToUsdMicros(balances.tinybars, rate);
   const dailyCostUsd = averageDailyCostUsd(entries, rate, Date.now());
   const runway = runwayOverride ?? runwayDays(treasuryUsd, dailyCostUsd);
@@ -110,6 +121,7 @@ export async function finance(force = false): Promise<Finance> {
     simulated: runwayOverride !== null,
     tier,
     pnl: summarizeLedger(entries, rate),
+    priceSource: bought ? `${bought.source} (bought over x402)` : 'Hedera mirror node',
   };
   cached = { at: Date.now(), value };
 

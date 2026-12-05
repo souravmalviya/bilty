@@ -33,6 +33,7 @@ import {
   type CarrierEntry,
 } from './directory.js';
 import { publish, type TopicName } from './hedera.js';
+import { maybeBuyHbarPrice } from './inputs.js';
 import { finance, flushGas, record } from './ledger.js';
 import { counterMessage, explainDecision } from './llm.js';
 import { store, type Shipment } from './store.js';
@@ -170,6 +171,8 @@ async function runAuction(id: string): Promise<void> {
   const shipment = store.get(id)!;
   const { load } = shipment;
   const money = await finance();
+  // Buy the inputs the broker needs from other agents over x402, when the tier allows it.
+  if (money.tier.optionalSpend) void maybeBuyHbarPrice(id);
   const carriers = money.tier.acceptNewLoads ? await discoverCarriers() : [];
   const byName = new Map(carriers.map((c) => [c.ensName, c]));
   const invited = carriers.filter((c) => c.status === 'active' && c.sizes.includes(load.size));

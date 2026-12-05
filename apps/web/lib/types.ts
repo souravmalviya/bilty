@@ -145,6 +145,7 @@ export interface Pnl {
   dailyCostUsd: string;
   runwayDays: number | null;
   simulated: boolean;
+  priceSource: string;
   tier: {
     tier: 'healthy' | 'tight' | 'critical' | 'paused';
     feeBps: number;

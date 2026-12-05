@@ -39,7 +39,8 @@ const Env = z.object({
   QUOTE_ASSET: z.enum(['USDC', 'HBAR']).default('USDC'),
   QUOTE_PRICE_USDC: z.string().default('0.05'),
   QUOTE_PRICE_HBAR: z.string().default('0.5'),
-  X402_DATA_URL: optional,
+  /** Another team's x402 service the broker buys from: a verified HBAR price for its treasury. */
+  X402_PRICE_FEED_URL: z.string().default('https://usevouch.fly.dev/v1/price?pair=HBAR-USDC'),
   ERC8004_IDENTITY_REGISTRY: optional,
   BROKER_AGENT_ID: optional,
   SEPOLIA_RPC_URL: z.string().default('https://ethereum-sepolia-rpc.publicnode.com'),

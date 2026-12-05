@@ -98,6 +98,9 @@ export function quotePaywall(): RequestHandler {
 let paidFetch:
   ((input: Parameters<typeof fetch>[0], init?: RequestInit) => Promise<Response>) | null = null;
 
+/** The payment requirements the client chose for the last purchase (amount, asset, payee). */
+let lastChosen: { amount: string; asset: string; payTo: string } | null = null;
+
 function payingFetch() {
   if (!paidFetch) {
     const signer = createClientHederaSigner(
@@ -106,31 +109,51 @@ function payingFetch() {
       { network: NETWORK },
     );
     const client = new x402Client().register(NETWORK, new ExactHederaClientScheme(signer));
+    client.onAfterPaymentCreation(async (context) => {
+      const r = context.selectedRequirements;
+      lastChosen = { amount: String(r.amount), asset: String(r.asset), payTo: String(r.payTo) };
+    });
     paidFetch = wrapFetchWithPayment(fetch, client);
   }
   return paidFetch;
 }
 
-/** Buys data from another agent's x402 endpoint and records what it cost. */
-export async function buyData(url: string, jobId?: string): Promise<unknown> {
+export interface Purchase {
+  data: unknown;
+  amount: bigint;
+  asset: 'USDC' | 'HBAR';
+  seller: string;
+  tx: string | null;
+}
+
+/** Buys from another agent's x402 endpoint and writes the cost to the ledger. */
+export async function buyData(url: string, note: string, jobId?: string): Promise<Purchase> {
+  lastChosen = null;
   const response = await payingFetch()(url);
   const header =
     response.headers.get('PAYMENT-RESPONSE') ?? response.headers.get('X-PAYMENT-RESPONSE');
   const settlement = header ? decodePaymentResponseHeader(header) : null;
-  if (settlement?.success) {
-    const amount = BigInt((settlement as { amount?: string }).amount ?? '0');
+  if (!response.ok) throw new Error(`Paid fetch ${url} returned ${response.status}`);
+  const chosen = lastChosen as { amount: string; asset: string; payTo: string } | null;
+  const purchase: Purchase = {
+    data: await response.json(),
+    amount: BigInt(chosen?.amount ?? '0'),
+    asset: chosen?.asset === '0.0.0' ? 'HBAR' : 'USDC',
+    seller: chosen?.payTo ?? new URL(url).host,
+    tx: settlement?.transaction || null,
+  };
+  if (purchase.amount > 0n) {
     await record({
       type: 'COST',
       kind: 'x402_purchase',
-      amount,
-      asset: 'USDC',
-      counterparty: new URL(url).host,
+      amount: purchase.amount,
+      asset: purchase.asset,
+      counterparty: purchase.seller,
       external: true,
-      tx: settlement.transaction || null,
-      note: `x402 purchase: ${new URL(url).pathname}`,
+      tx: purchase.tx,
+      note: `${note} (${new URL(url).host})`,
       ...(jobId ? { jobId } : {}),
     });
   }
-  if (!response.ok) throw new Error(`Paid fetch ${url} returned ${response.status}`);
-  return response.json();
+  return purchase;
 }

@@ -256,6 +256,7 @@ export function BrokerPnl() {
             <li>
               Treasury ${pnl.display.treasury}, burning about ${pnl.display.dailyCost} a day.
             </li>
+            <li>HBAR valued with the price from {pnl.priceSource}.</li>
             <li>
               {pnl.tier.useLlm
                 ? 'Uses Claude for messages.'
