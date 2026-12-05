@@ -46,7 +46,18 @@ function Records({ profile }: { profile: EnsProfile | null }) {
 }
 
 function CarrierCard({ carrier }: { carrier: CarrierInfo }) {
-  const profile = useEns(carrier.ensName);
+  const live = useEns(carrier.ensName);
+  // If the browser cannot resolve through the Universal Resolver, show the records the broker
+  // read directly from this carrier's resolver.
+  const profile: EnsProfile | null =
+    live && !live.resolved && carrier.records
+      ? {
+          name: carrier.ensName,
+          address: carrier.address as `0x${string}`,
+          records: carrier.records as EnsProfile['records'],
+          resolved: true,
+        }
+      : live;
   const rep = carrier.reputation;
   const onTime = rep.onTimeBps / 100;
   return (

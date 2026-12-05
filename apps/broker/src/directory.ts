@@ -23,6 +23,8 @@ export interface CarrierEntry extends CarrierProfile {
   endpoint: string;
   description?: string;
   source: 'ens' | 'local';
+  /** The ENS text records read live (ENS mode only). */
+  records?: Record<string, string>;
 }
 
 export const DEFAULT_REPUTATION: Reputation = { jobs: 0, onTimeBps: 8_000, disputes: 0 };

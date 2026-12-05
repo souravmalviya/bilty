@@ -201,4 +201,6 @@ export interface CarrierInfo {
   hederaAccountId?: string;
   description?: string;
   source: 'ens' | 'local';
+  /** ENS text records the broker read from the carrier's resolver (ENS mode). */
+  records?: Record<string, string>;
 }
