@@ -53,31 +53,37 @@ npm install
 cp .env.example .env   # fill in your own testnet keys; never commit .env
 npm run lint           # ESLint plus the no em dash check
 npm run format:check   # Prettier
+npm test               # unit tests
+```
+
+Hedera testnet setup (needs `SHIPPER_ACCOUNT_ID` and `SHIPPER_PRIVATE_KEY` in `.env`; safe to rerun):
+
+```bash
+npm run setup:hedera   # creates broker and carrier accounts, associates USDC, creates the 3 HCS topics
 ```
 
 ## Libraries and starters used
 
 No starter kit or template. Every file was written during the hackathon.
 
-| Library                                                  | Used for                   |
-| -------------------------------------------------------- | -------------------------- |
-| [TypeScript](https://www.typescriptlang.org/)            | language                   |
-| [ESLint](https://eslint.org/) with `@eslint/js`          | linting                    |
-| [typescript-eslint](https://typescript-eslint.io/)       | TypeScript lint rules      |
-| [globals](https://github.com/sindresorhus/globals)       | Node.js globals for ESLint |
-| [Prettier](https://prettier.io/)                         | formatting                 |
-| [@types/node](https://www.npmjs.com/package/@types/node) | Node.js type definitions   |
-| [Vitest](https://vitest.dev/)                            | unit tests                 |
-
-## AI assistance
-
-See [AI_USAGE.md](AI_USAGE.md) for which files and parts were AI-assisted.
+| Library                                                           | Used for                               |
+| ----------------------------------------------------------------- | -------------------------------------- |
+| [TypeScript](https://www.typescriptlang.org/)                     | language                               |
+| [ESLint](https://eslint.org/) with `@eslint/js`                   | linting                                |
+| [typescript-eslint](https://typescript-eslint.io/)                | TypeScript lint rules                  |
+| [globals](https://github.com/sindresorhus/globals)                | Node.js globals for ESLint             |
+| [Prettier](https://prettier.io/)                                  | formatting                             |
+| [@types/node](https://www.npmjs.com/package/@types/node)          | Node.js type definitions               |
+| [Vitest](https://vitest.dev/)                                     | unit tests                             |
+| [@hiero-ledger/sdk](https://github.com/hiero-ledger/hiero-sdk-js) | Hedera accounts, tokens and HCS topics |
+| [dotenv](https://github.com/motdotla/dotenv)                      | loading `.env` in scripts              |
+| [tsx](https://tsx.is/)                                            | running TypeScript scripts             |
 
 ## Disclosures
 
 - **Prior work:** before this hackathon I built web3Faregate, which also used x402 on Hedera and ENSv2. No code from it is reused here. Everything in this repo was written after Dec 3, 2026, 10:30pm IST.
 - **Pre-existing account:** Hedera testnet account `0.0.10455772` was created before the hackathon. It is used only as the demo shipper and to fund other test accounts, never as the broker. Its payments are tagged as internal revenue in the ledger.
-- **Planning docs:** `specs/` holds the build plan and research notes written before hacking started. They contain no implementation code.
+- **Planning docs:** `specs/` holds the build plan, research notes written before hacking started, and the AI usage notes. The planning docs contain no implementation code.
 
 ## License
 
