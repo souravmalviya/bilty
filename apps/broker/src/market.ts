@@ -166,8 +166,6 @@ function fail(id: string, error: Error): void {
   store.addEvent(id, { type: 'ERROR', text: `Problem: ${error.message}` });
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 async function runAuction(id: string): Promise<void> {
   const shipment = store.get(id)!;
   const { load } = shipment;
@@ -214,13 +212,15 @@ async function runAuction(id: string): Promise<void> {
         id,
         'jobs',
         'BID',
-        `${carrier.ensName} bid ${formatUsdc(result.price)} USDC, ETA ${result.etaMinutes} min (signature checked against ENS).`,
+        `${carrier.ensName} bid ${formatUsdc(result.price)} USDC, ETA ${result.etaMinutes} min. Signature matches its ${carrier.source === 'ens' ? 'ENS address record' : 'registered address'}.`,
         { carrier: carrier.ensName, price: result.price.toString(), eta: result.etaMinutes },
       );
     }),
   );
-  const remaining = closesAt - Date.now();
-  if (remaining > 0 && store.get(id)!.auction.bids.length < invited.length) await sleep(remaining);
+  // Every invited carrier has answered or timed out, so bidding can close now.
+  store.update(id, (s) => {
+    s.auction.closesAt = Math.min(closesAt, Date.now());
+  });
 
   await counterRound(id, byName, money.tier.useLlm);
   await decide(id, byName);
@@ -234,7 +234,8 @@ async function counterRound(
   const shipment = store.get(id)!;
   const bids = shipment.auction.bids;
   if (bids.length < 2) return;
-  const target = counterTarget(bids.map((b) => b.price));
+  // Median minus 5%, rounded down to the cent.
+  const target = (counterTarget(bids.map((b) => b.price)) / 10_000n) * 10_000n;
   const above = bids.filter((b) => b.price > target);
   if (above.length === 0) return;
 
