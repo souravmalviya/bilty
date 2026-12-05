@@ -1,0 +1,22 @@
+{
+  "name": "@bilty/hedera-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One-off Hedera testnet setup for Bilty: agent accounts, USDC association, HCS topics.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "accounts": "tsx src/create-accounts.ts",
+    "associate": "tsx src/associate-usdc.ts",
+    "topics": "tsx src/create-topics.ts",
+    "setup": "npm run accounts && npm run associate && npm run topics",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hiero-ledger/sdk": "^2.91.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
