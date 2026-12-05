@@ -184,15 +184,58 @@ export function Empty({ children }: { children: ReactNode }) {
   );
 }
 
+// The Bilty brand mark: a geometric B whose stem is an orange road. The B takes the text colour
+// (white on dark, ink on light); the lane dashes are cut-outs, so the mark works on any background.
+const MARK_B =
+  'M24 4H74C84 4 91 11 91 20C91 27 87 32 82 35C91 38 97 45 97 54C97 65 89 72 77 72H46L65.3 35H72' +
+  'C76.5 35 79 31.5 79 27.2C79 22.8 76 19.5 72 19.5H20Z' +
+  'M66 46H76C80 46 82.5 48.5 82.5 51.5C82.5 54.5 80 57 76 57H60.3Z';
+const MARK_LEAF = 'M10 72C11 52 19 33 34 26.5Q37 25 41 25H68L13.9 72Z';
+const MARK_ROAD =
+  'M16.5 72L65.9 29.1L43.5 72Z' +
+  Array.from({ length: 7 }, (_, i) => {
+    // Lane dashes along the road centre line, as thin parallelograms.
+    const [ux, uy, nx, ny] = [0.6419, -0.7672, 0.5754, 0.4814];
+    const sx = 35 + ux * i * 5.4;
+    const sy = 66 + uy * i * 5.4;
+    const ex = sx + ux * 2.6;
+    const ey = sy + uy * 2.6;
+    const p = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+    return `M${p(sx + nx, sy + ny)}L${p(ex + nx, ey + ny)}L${p(ex - nx, ey - ny)}L${p(sx - nx, sy - ny)}Z`;
+  }).join('');
+export const BRAND_ORANGE = '#f7931e';
+export const MARK_PATHS = { b: MARK_B, leaf: MARK_LEAF, road: MARK_ROAD };
+
+export function BiltyMark({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="8 2 91 72" className={className} aria-hidden>
+      <path d={MARK_B} fill="currentColor" fillRule="evenodd" />
+      <path d={MARK_LEAF} fill={BRAND_ORANGE} />
+      <path d={MARK_ROAD} fill={BRAND_ORANGE} fillRule="evenodd" />
+    </svg>
+  );
+}
+
+// A container truck glyph (ribbed 40ft box on a trailer, cab with windscreen, four wheels) for
+// route lines. One even-odd path, so ribs, windscreen and hubs are true cut-outs.
+const wheel = (cx: number) =>
+  `M${cx - 2.9} 21a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0Z` +
+  `M${cx - 1.6} 21a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z` +
+  `M${cx - 0.9} 21a.9.9 0 1 0 1.8 0a.9.9 0 1 0-1.8 0Z`;
+
+export const TRUCK_PATH = [
+  'M2.5 2h26A1.5 1.5 0 0 1 30 3.5V15H1V3.5A1.5 1.5 0 0 1 2.5 2Z',
+  ...[5.75, 10.25, 14.75, 19.25, 23.75].map((x) => `M${x} 4.5h1.5v8h-1.5Z`),
+  'M1 16h31v1.8H1Z',
+  'M33.5 5h7.3a1.5 1.5 0 0 1 1.2.6l4.1 5.4a2 2 0 0 1 .4 1.2v5.6H32.5V6a1 1 0 0 1 1-1Z',
+  'M35 7.2h5.3l3.3 4.3H35Z',
+  ...[7.5, 13.5, 36, 43].map(wheel),
+].join('');
+
 export function TruckIcon({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 24" className={className} aria-hidden>
-      <rect x="1" y="5" width="30" height="13" rx="2" fill="currentColor" opacity="0.9" />
-      <path d="M32 9h7l6 5v4H32z" fill="currentColor" />
-      <rect x="35" y="10.5" width="4.5" height="3.2" rx="0.6" fill="#0a0c0f" opacity="0.6" />
-      <circle cx="9" cy="20" r="3" fill="#0a0c0f" stroke="currentColor" strokeWidth="2" />
-      <circle cx="23" cy="20" r="3" fill="#0a0c0f" stroke="currentColor" strokeWidth="2" />
-      <circle cx="39" cy="20" r="3" fill="#0a0c0f" stroke="currentColor" strokeWidth="2" />
+      <path d={TRUCK_PATH} fill="currentColor" fillRule="evenodd" />
     </svg>
   );
 }

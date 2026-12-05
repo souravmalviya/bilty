@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useLive, useRefreshing } from '@/lib/live';
 import { ThemeToggle } from './theme-toggle';
-import { NavLink, TruckIcon } from './ui';
+import { BiltyMark, NavLink } from './ui';
 
 export function TopBar() {
   const { connected } = useLive();
@@ -18,11 +18,13 @@ export function TopBar() {
         </div>
       )}
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
-        <Link href="/" className="focus-ring mr-3 flex items-center gap-2 rounded-lg">
-          <span className="grid size-8 place-items-center rounded-lg bg-saffron text-on-accent">
-            <TruckIcon className="w-6" />
-          </span>
-          <span className="font-display text-lg font-extrabold tracking-tight">bilty</span>
+        <Link
+          href="/"
+          aria-label="Bilty home"
+          className="focus-ring mr-3 flex items-center gap-2 rounded-lg"
+        >
+          <BiltyMark className="h-7 w-auto text-text" />
+          <span className="font-display text-xl font-extrabold tracking-tight">Bilty</span>
         </Link>
         <nav className="hidden items-center sm:flex">
           <NavLink href="/">Loads</NavLink>
