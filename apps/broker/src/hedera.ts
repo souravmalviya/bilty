@@ -47,10 +47,19 @@ export async function publish(name: TopicName, message: HcsMessage): Promise<Pub
 }
 
 export async function mirrorGet<T>(path: string): Promise<T | null> {
-  const response = await fetch(`${config.MIRROR_NODE_URL}${path}`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`Mirror node ${response.status} for ${path}`);
-  return (await response.json()) as T;
+  // The public mirror node answers 503 now and then; retry server errors briefly before failing.
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(`${config.MIRROR_NODE_URL}${path}`, {
+      signal: AbortSignal.timeout(15_000),
+    }).catch((error: Error) => {
+      if (attempt >= 2) throw error;
+      return null;
+    });
+    if (response?.status === 404) return null;
+    if (response?.ok) return (await response.json()) as T;
+    if (attempt >= 2) throw new Error(`Mirror node ${response?.status ?? 'timeout'} for ${path}`);
+    await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+  }
 }
 
 interface MirrorTx {

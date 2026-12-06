@@ -111,8 +111,25 @@ let cache: { at: number; carriers: CarrierEntry[] } | null = null;
 
 export async function discoverCarriers(): Promise<CarrierEntry[]> {
   if (cache && Date.now() - cache.at < 20_000) return cache.carriers;
+  try {
+    return await discoverFromChain();
+  } catch (error) {
+    // Public Sepolia RPCs are load-balanced and sometimes flaky. Carriers change rarely, so the
+    // last good list is a safe answer; an auction should not fail on one bad RPC response.
+    if (cache) {
+      console.warn('[ens] discovery failed, using the last good list:', (error as Error).message);
+      return cache.carriers;
+    }
+    throw error;
+  }
+}
+
+async function discoverFromChain(): Promise<CarrierEntry[]> {
   const registry = await carriersRegistry();
-  const latest = await client.getBlockNumber();
+  // A few blocks behind the head: behind a load balancer, the node answering getLogs can be a
+  // block behind the one that answered getBlockNumber ("block range extends beyond head").
+  const head = await client.getBlockNumber();
+  const latest = head > 3n ? head - 3n : head;
   const configured = process.env['ENS_CARRIERS_FROM_BLOCK'];
   const fromBlock = configured ? BigInt(configured) : latest > 45_000n ? latest - 45_000n : 0n;
   const logs = await client.getContractEvents({
