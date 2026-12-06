@@ -61,6 +61,7 @@ function connect() {
     upsert(JSON.parse((event as MessageEvent).data) as Shipment),
   );
   source.addEventListener('ledger', () => set({ ledgerTick: state.ledgerTick + 1 }));
+  source.addEventListener('cleared', () => set({ shipments: new Map() }));
   source.onopen = () => {
     if (wakeTimer) clearTimeout(wakeTimer);
     wakeTimer = null;

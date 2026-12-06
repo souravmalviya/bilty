@@ -176,6 +176,23 @@ export function BrokerPnl() {
   const { data: lines } = useRefreshing(api.ledger, 20_000);
   const config = useRefreshing(api.config, 300_000).data;
   const [busy, setBusy] = useState(false);
+  const [boardNote, setBoardNote] = useState<string | null>(null);
+
+  async function clearBoard() {
+    if (
+      !window.confirm('Remove every load from the load board? On-chain jobs and the ledger stay.')
+    )
+      return;
+    setBusy(true);
+    try {
+      const { removed } = await api.clearBoard();
+      setBoardNote(`Load board cleared (${removed} loads removed).`);
+    } catch (e) {
+      setBoardNote((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function simulate(days: number | null) {
     setBusy(true);
@@ -294,6 +311,19 @@ export function BrokerPnl() {
                 >
                   Real runway
                 </Button>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void clearBoard()}
+                  className="px-3 py-1.5 text-xs"
+                >
+                  Clear load board
+                </Button>
+                <span className="text-xs text-faint">
+                  {boardNote ?? 'Starts a fresh demo run. Jobs holding escrow must finish first.'}
+                </span>
               </div>
             </div>
           )}

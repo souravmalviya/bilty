@@ -39,4 +39,5 @@ export const api = {
   agents: () => call<{ broker: Record<string, unknown>; carriers: CarrierInfo[] }>('/agents'),
   setRunway: (days: number | null) =>
     call<Pnl>('/admin/runway', { method: 'POST', body: { days } }),
+  clearBoard: () => call<{ removed: number }>('/admin/clear-board', { method: 'POST' }),
 };

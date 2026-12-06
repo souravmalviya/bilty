@@ -274,6 +274,26 @@ app.post(
   }),
 );
 
+// Demo reset: empties the load board. Refused while a job holds USDC in escrow (funded or in
+// transit), so a reset can never strand money; finish or refund those jobs first.
+app.post(
+  '/admin/clear-board',
+  route(async (_req, res) => {
+    if (!config.DEMO_MODE) return send(res, { error: 'Demo controls are off' }, 403);
+    const locked = store.list().filter((s) => s.status === 'FUNDED' || s.status === 'PICKED_UP');
+    if (locked.length > 0) {
+      return send(
+        res,
+        {
+          error: `Finish these jobs first, their USDC is still in escrow: ${locked.map((s) => s.id).join(', ')}`,
+        },
+        409,
+      );
+    }
+    return send(res, { removed: store.clear() });
+  }),
+);
+
 // ---------- Agents ----------
 
 app.get(
@@ -296,12 +316,15 @@ app.get('/events', (req, res) => {
   const onShipment = (shipment: unknown) =>
     res.write(`event: shipment\ndata: ${toJson(shipment)}\n\n`);
   const onLedger = (entry: unknown) => res.write(`event: ledger\ndata: ${toJson(entry)}\n\n`);
+  const onCleared = () => res.write(`event: cleared\ndata: {}\n\n`);
   const ping = setInterval(() => res.write(`: ping\n\n`), 20_000);
   store.on('shipment', onShipment);
+  store.on('cleared', onCleared);
   ledgerEvents.on('entry', onLedger);
   req.on('close', () => {
     clearInterval(ping);
     store.off('shipment', onShipment);
+    store.off('cleared', onCleared);
     ledgerEvents.off('entry', onLedger);
   });
 });

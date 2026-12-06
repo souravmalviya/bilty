@@ -128,6 +128,15 @@ class Store extends EventEmitter {
     });
   }
 
+  /** Empties the load board for a fresh demo run. On-chain jobs and the HCS ledger are untouched. */
+  clear(): number {
+    const removed = this.shipments.size;
+    this.shipments.clear();
+    this.emit('cleared');
+    this.scheduleSave();
+    return removed;
+  }
+
   private changed(shipment: Shipment): void {
     this.emit('shipment', shipment);
     this.scheduleSave();
