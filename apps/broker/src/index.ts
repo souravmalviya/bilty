@@ -12,7 +12,7 @@ import {
 } from '@bilty/shared';
 import { agentCard, agentRegistration } from './agent.js';
 import { config } from './config.js';
-import { discoverCarriers } from './directory.js';
+import { discoverCarriers, wakeCarriers } from './directory.js';
 import { topicId } from './hedera.js';
 import {
   finance,
@@ -328,4 +328,21 @@ app.listen(config.PORT, () => {
     .then((n) => console.log(`Ledger: ${n} lines loaded from HCS`))
     .catch((error: Error) => console.error('Ledger load failed:', error.message));
   setInterval(() => void flushGas().catch(() => undefined), 60_000);
+  if (process.env['RENDER'] && config.PUBLIC_BROKER_URL.startsWith('https://')) keepAwake();
 });
+
+// Render's free plan puts a service to sleep after 15 idle minutes, and GitHub's scheduled
+// keep-alive often runs hours late. On Render, the broker pings its own public URL and every
+// carrier endpoint it discovers every 10 minutes, so visitors never wait for a cold start.
+function keepAwake(): void {
+  let carriers: Awaited<ReturnType<typeof discoverCarriers>> = [];
+  const ping = async () => {
+    void fetch(`${config.PUBLIC_BROKER_URL}/health`, { signal: AbortSignal.timeout(60_000) }).catch(
+      () => null,
+    );
+    if (carriers.length === 0) carriers = await discoverCarriers().catch(() => []);
+    await wakeCarriers(carriers);
+  };
+  void ping();
+  setInterval(() => void ping().catch(() => undefined), 10 * 60_000);
+}
