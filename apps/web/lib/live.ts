@@ -7,13 +7,25 @@ import type { Shipment } from './types';
 interface LiveState {
   shipments: Map<string, Shipment>;
   connected: boolean;
+  /** The feed has been down for a few seconds: the broker is asleep or redeploying. */
+  waking: boolean;
   ledgerTick: number;
   loaded: boolean;
 }
 
-let state: LiveState = { shipments: new Map(), connected: false, ledgerTick: 0, loaded: false };
+let state: LiveState = {
+  shipments: new Map(),
+  connected: false,
+  waking: false,
+  ledgerTick: 0,
+  loaded: false,
+};
 const listeners = new Set<() => void>();
 let source: EventSource | null = null;
+let started = false;
+let opened = false;
+let retryMs = 2_000;
+let wakeTimer: ReturnType<typeof setTimeout> | null = null;
 
 function set(change: Partial<LiveState>) {
   state = { ...state, ...change };
@@ -26,23 +38,58 @@ function upsert(shipment: Shipment) {
   set({ shipments: next });
 }
 
-function start() {
-  if (source || typeof window === 'undefined') return;
+/** Loads the board. After a reconnect the list replaces what we had, since events were missed. */
+function loadBoard(replace: boolean) {
+  api
+    .loads()
+    .then((list) => {
+      const next = new Map(state.shipments);
+      for (const s of list) if (replace || !next.has(s.id)) next.set(s.id, s);
+      set({ shipments: next, loaded: true });
+    })
+    .catch(() => set({ loaded: true }));
+}
+
+function down() {
+  if (state.connected) set({ connected: false });
+  wakeTimer ??= setTimeout(() => set({ waking: true }), 4_000);
+}
+
+function connect() {
   source = new EventSource(`${BROKER_URL}/events`);
   source.addEventListener('shipment', (event) =>
     upsert(JSON.parse((event as MessageEvent).data) as Shipment),
   );
   source.addEventListener('ledger', () => set({ ledgerTick: state.ledgerTick + 1 }));
-  source.onopen = () => set({ connected: true });
-  source.onerror = () => set({ connected: false });
-  api
-    .loads()
-    .then((list) => {
-      const next = new Map(state.shipments);
-      for (const s of list) if (!next.has(s.id)) next.set(s.id, s);
-      set({ shipments: next, loaded: true });
-    })
-    .catch(() => set({ loaded: true }));
+  source.onopen = () => {
+    if (wakeTimer) clearTimeout(wakeTimer);
+    wakeTimer = null;
+    retryMs = 2_000;
+    const reconnected = opened;
+    opened = true;
+    set({ connected: true, waking: false });
+    if (reconnected) loadBoard(true);
+  };
+  source.onerror = () => {
+    down();
+    // The browser retries a dropped stream by itself, but gives up for good when the server
+    // answers with an error page, which Render does while it wakes or redeploys the broker.
+    if (source?.readyState === EventSource.CLOSED) {
+      source.close();
+      source = null;
+      void fetch(`${BROKER_URL}/health`).catch(() => null);
+      setTimeout(connect, retryMs);
+      retryMs = Math.min(retryMs * 2, 30_000);
+    }
+  };
+}
+
+function start() {
+  if (started || typeof window === 'undefined') return;
+  started = true;
+  down();
+  connect();
+  loadBoard(false);
 }
 
 function subscribe(listener: () => void) {
@@ -54,6 +101,7 @@ function subscribe(listener: () => void) {
 const serverState: LiveState = {
   shipments: new Map(),
   connected: false,
+  waking: false,
   ledgerTick: 0,
   loaded: false,
 };

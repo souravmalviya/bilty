@@ -14,36 +14,45 @@ const TIER_TONE = { healthy: 'go', tight: 'warn', critical: 'stop', paused: 'sto
 export function BrokerStrip() {
   const { data: pnl } = useRefreshing(api.pnl, 30_000);
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Stat
-        label="Broker net P&L"
-        value={pnl ? `$${pnl.display.net}` : '-'}
-        tone={pnl && pnl.display.net.startsWith('-') ? 'stop' : 'go'}
-        sub="all revenue minus all costs"
-      />
-      <Stat
-        label="Revenue from other agents"
-        value={pnl ? `$${pnl.display.externalRevenue}` : '-'}
-        tone="saffron"
-        sub={`${pnl?.pnl.externalPayers.length ?? 0} external payers`}
-      />
-      <Stat
-        label="Runway"
-        value={pnl ? (pnl.runwayDays === null ? 'n/a' : `${pnl.runwayDays.toFixed(1)} d`) : '-'}
-        sub={
-          pnl ? (
-            <Pill tone={TIER_TONE[pnl.tier.tier]}>
-              {pnl.tier.tier}
-              {pnl.simulated ? ' (simulated)' : ''}
-            </Pill>
-          ) : null
-        }
-      />
-      <Stat
-        label="Current broker fee"
-        value={pnl ? `${(pnl.tier.feeBps / 100).toFixed(1)}%` : '-'}
-        sub="moves with runway"
-      />
+    <div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat
+          label="Broker net P&L"
+          value={pnl ? `$${pnl.display.net}` : '-'}
+          tone={pnl && pnl.display.net.startsWith('-') ? 'stop' : 'go'}
+          sub="all revenue minus all costs"
+        />
+        <Stat
+          label="Revenue from other agents"
+          value={pnl ? `$${pnl.display.externalRevenue}` : '-'}
+          tone="saffron"
+          sub={`${pnl?.pnl.externalPayers.length ?? 0} external payers`}
+        />
+        <Stat
+          label="Runway"
+          value={pnl ? (pnl.runwayDays === null ? 'n/a' : `${pnl.runwayDays.toFixed(1)} d`) : '-'}
+          sub={
+            pnl ? (
+              <Pill tone={TIER_TONE[pnl.tier.tier]}>
+                {pnl.tier.tier}
+                {pnl.simulated ? ' (simulated)' : ''}
+              </Pill>
+            ) : null
+          }
+        />
+        <Stat
+          label="Current broker fee"
+          value={pnl ? `${(pnl.tier.feeBps / 100).toFixed(1)}%` : '-'}
+          sub="moves with runway"
+        />
+      </div>
+      <p className="mt-2 text-xs text-faint">
+        Live, not mock: every revenue and cost line is on the broker&apos;s public ledger (Hedera
+        HCS), and the treasury is its real testnet balance.{' '}
+        <Link href="/broker" className="text-info hover:underline">
+          See every line
+        </Link>
+      </p>
     </div>
   );
 }

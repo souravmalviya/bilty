@@ -5,9 +5,10 @@ import { api } from '@/lib/api';
 import { useLive, useRefreshing } from '@/lib/live';
 import { ThemeToggle } from './theme-toggle';
 import { BiltyMark, NavLink } from './ui';
+import { WalletButton } from './wallet-button';
 
 export function TopBar() {
-  const { connected } = useLive();
+  const { connected, waking } = useLive();
   const config = useRefreshing(api.config, 300_000).data;
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/80 backdrop-blur">
@@ -26,7 +27,7 @@ export function TopBar() {
           <BiltyMark className="h-7 w-auto text-text" />
           <span className="font-display text-xl font-extrabold tracking-tight">Bilty</span>
         </Link>
-        <nav className="hidden items-center sm:flex">
+        <nav className="hidden items-center md:flex">
           <NavLink href="/">Loads</NavLink>
           <NavLink href="/broker">Broker P&amp;L</NavLink>
           <NavLink href="/agents">Agents</NavLink>
@@ -34,14 +35,34 @@ export function TopBar() {
         </nav>
         <div className="ml-auto flex items-center gap-2 text-xs text-muted">
           <span
-            className={`size-2 rounded-full ${connected ? 'bg-go animate-pulse-dot text-go' : 'bg-faint'}`}
-          />
-          <span className="hidden sm:inline">{connected ? 'Live' : 'Connecting'}</span>
-          <span className="rounded-full px-2 py-0.5 ring-1 ring-line-2">Hedera testnet</span>
+            className="flex items-center gap-2"
+            title={
+              connected
+                ? 'Live feed from the broker agent'
+                : 'The broker runs on a free plan that sleeps when idle. Waking it takes up to a minute; this page reconnects by itself.'
+            }
+          >
+            <span
+              className={`size-2 rounded-full ${
+                connected
+                  ? 'bg-go animate-pulse-dot text-go'
+                  : waking
+                    ? 'bg-warn animate-pulse-dot text-warn'
+                    : 'bg-faint'
+              }`}
+            />
+            <span className="hidden lg:inline">
+              {connected ? 'Live' : waking ? 'Waking broker' : 'Connecting'}
+            </span>
+          </span>
+          <span className="hidden rounded-full px-2 py-0.5 ring-1 ring-line-2 lg:inline">
+            Hedera testnet
+          </span>
+          <WalletButton />
           <ThemeToggle />
         </div>
       </div>
-      <nav className="flex items-center gap-1 overflow-x-auto border-t border-line/60 px-3 py-1 sm:hidden">
+      <nav className="flex items-center gap-1 overflow-x-auto border-t border-line/60 px-3 py-1 md:hidden">
         <NavLink href="/">Loads</NavLink>
         <NavLink href="/broker">P&amp;L</NavLink>
         <NavLink href="/agents">Agents</NavLink>

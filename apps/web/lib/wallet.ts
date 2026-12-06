@@ -15,6 +15,8 @@ import { biltyEscrowAbi, escrowDomain, POD_TYPES } from '@bilty/shared';
 
 interface Eip1193 {
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+  on?: (event: string, listener: () => void) => void;
+  removeListener?: (event: string, listener: () => void) => void;
 }
 
 declare global {
@@ -37,6 +39,33 @@ export async function connectWallet(): Promise<Address> {
   const accounts = (await provider().request({ method: 'eth_requestAccounts' })) as Address[];
   if (!accounts[0]) throw new Error('No account selected');
   return accounts[0];
+}
+
+export interface WalletInfo {
+  address: Address | null;
+  onHedera: boolean;
+}
+
+/** The connected account and network, without prompting the user. */
+export async function readWallet(): Promise<WalletInfo> {
+  if (!hasWallet()) return { address: null, onHedera: false };
+  const [accounts, chainId] = await Promise.all([
+    provider().request({ method: 'eth_accounts' }) as Promise<Address[]>,
+    provider().request({ method: 'eth_chainId' }) as Promise<string>,
+  ]);
+  return { address: accounts[0] ?? null, onHedera: parseInt(chainId, 16) === hederaTestnet.id };
+}
+
+/** Calls the listener when the user switches account or network in the wallet. */
+export function onWalletChange(listener: () => void): () => void {
+  const eth = typeof window === 'undefined' ? undefined : window.ethereum;
+  if (!eth?.on) return () => undefined;
+  eth.on('accountsChanged', listener);
+  eth.on('chainChanged', listener);
+  return () => {
+    eth.removeListener?.('accountsChanged', listener);
+    eth.removeListener?.('chainChanged', listener);
+  };
 }
 
 /** Switches the wallet to Hedera testnet (chain 296), adding the network if needed. */
